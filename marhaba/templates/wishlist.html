@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ t('wishlist') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('wishlist') }}</span></div>
+    <h1>{{ t('wishlist_title') }}</h1>
+    <p>{{ t('wishlist_sub') }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px" data-wishlist-page data-view-label="{{ t('view_riad') }}" data-fav-label="{{ t('guest_favorite') }}">
+  <div class="container" style="display:grid;gap:34px">
+    <div class="empty" data-wl-empty hidden>{{ icon('heart') }}<p>{{ t('empty_wishlist') }}</p><a class="btn btn-primary" href="{{ url_for('main.index') }}#stays">{{ t('handpicked') }}</a></div>
+    <div class="collections" data-wl-collections>
+      {% for i in range(3) %}<div class="collection"><div class="mosaic skeleton"></div><div class="c-body"><div class="sk-line skeleton" style="width:60%"></div><div class="sk-line skeleton" style="width:30%"></div></div></div>{% endfor %}
+    </div>
+    <div class="stay-grid" data-wl-grid>
+      {% for i in range(3) %}<article class="stay"><div class="stay-media skeleton"></div><div class="stay-body"><div class="sk-line skeleton" style="width:70%;height:18px"></div><div class="sk-line skeleton" style="width:45%"></div><div class="sk-line skeleton" style="width:90%"></div></div></article>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

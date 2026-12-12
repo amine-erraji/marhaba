@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, stars, guide_card, csrf, ornament with context %}
+{% from "_stay_card.html" import stay_card with context %}
+{% block title %}{{ riad.name }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap">
+    <div>
+      <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <a href="{{ url_for('main.riads') }}">{{ t('nav_riads') }}</a> / <a href="{{ url_for('main.city_detail', city_id=riad.city_id) }}">{{ city_label(riad) }}</a></div>
+      <h1>{{ riad.name }}</h1>
+      <p>{{ stars(riad.stars) }} &nbsp; {{ t('stars_label', n=riad.stars) }} · {{ icon('pin') }} {{ riad.address }}</p>
+    </div>
+    <button class="heart heart-lg" type="button" data-heart="{{ riad.id }}" data-photo="{{ url_for('static', filename=photos[0].path) if photos else '' }}" aria-label="{{ t('save_to') }}">{{ icon('heart') }}</button>
+  </div>
+</section>
+
+<!-- ======================================================= GALLERY -->
+<div class="container">
+  <div class="gallery reveal in" data-gallery='{{ photos|map(attribute="path")|map("string")|list|tojson }}' data-static="{{ url_for('static', filename='') }}">
+    {% for p in photos[:5] %}
+    <button type="button" class="g-item {{ 'g-main' if loop.first }}" data-open="{{ loop.index0 }}" aria-label="{{ p.caption or riad.name }}">
+      <img src="{{ url_for('static', filename=p.path) }}" alt="{{ p.caption or riad.name }}" {{ 'loading=lazy' if not loop.first }}>
+    </button>
+    {% endfor %}
+    {% if not photos %}<div class="g-item g-main"><img src="{{ url_for('art.riad_art', riad_id=riad.id) }}" alt=""></div>{% endif %}
+    {% if photos|length > 1 %}<button type="button" class="btn g-all" data-open="0">{{ icon('eye') }} {{ t('show_all_photos') }} ({{ photos|length }})</button>{% endif %}
+  </div>
+</div>
+
+<section class="section" style="padding-top:34px">
+  <div class="container layout-side" style="grid-template-columns:1fr 370px">
+    <div style="display:grid;gap:38px;min-width:0">
+      <div class="quick-facts">
+        <div class="rating-big">
+          {% if rating.avg %}<span class="num">{{ "%.1f"|format(rating.avg) }}</span><div>{{ stars(rating.avg|round|int) }}<div class="muted" style="font-size:.85rem">{{ rating.count }} {{ t('reviews_count') }}</div></div>
+          {% else %}<span class="chip chip-gold">{{ t('no_reviews_yet') }}</span>{% endif %}
+        </div>
+        <div class="tags">{% for a in (riad.amenities or '').split(',') if a.strip() %}<span class="chip">{{ a.strip() }}</span>{% endfor %}</div>
+      </div>
+
+      <div class="reveal">{{ ornament() }}<h2>{{ t('about_riad') }}</h2><p style="font-size:1.05rem">{{ riad.description }}</p></div>
+
+      <div class="reveal">
+        {{ ornament() }}<h2>{{ t('rooms_title') }}</h2>
+        <div style="display:grid;gap:12px">
+          {% for m in rooms %}
+          <div class="room-row" data-room-row="{{ m.id }}">
+            <div><h4>{{ m.name }}</h4>
+              <div class="muted" style="font-size:.88rem;display:flex;gap:14px;flex-wrap:wrap"><span>{{ icon('bed') }} {{ t('type_' ~ m.room_type) }}</span><span>{{ icon('users') }} {{ t('capacity', n=m.capacity) }}</span></div></div>
+            <div style="text-align:end"><div class="price">{{ mad(m.price_per_night) }}</div><span class="muted" style="font-size:.78rem">{{ t('per_night') }}</span></div>
+            <button class="btn btn-outline btn-sm" type="button" data-pick-room="{{ m.id }}">{{ t('book_this_room') }}</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- availability calendar -->
+      <div class="reveal" id="calendar">
+        {{ ornament() }}<h2>{{ t('availability_title') }}</h2>
+        <p class="muted">{{ t('availability_sub') }}</p>
+        <div class="cal-card card" data-calendar data-api="{{ url_for('main.api_calendar') }}" data-weekdays="{{ t('weekdays') }}" data-locale="{{ {'zh': 'zh-CN', 'fr': 'fr-FR', 'ar': 'ar-MA'}.get(lang, 'en-GB') }}">
+          <div class="cal-top">
+            <div class="cal-rooms">{% for m in rooms %}<button type="button" class="cal-room {{ 'on' if loop.first }}" data-room="{{ m.id }}">{{ m.name }}</button>{% endfor %}</div>
+            <div class="cal-nav"><button type="button" class="icon-btn" data-cal-prev aria-label="prev">‹</button><button type="button" class="icon-btn" data-cal-next aria-label="next">›</button></div>
+          </div>
+          <div class="cal-months" data-cal-months>
+            <div class="cal-month skeleton" style="height:320px;border-radius:16px"></div><div class="cal-month skeleton" style="height:320px;border-radius:16px"></div>
+          </div>
+          <div class="cal-legend"><span><i class="lg-free"></i>{{ t('cal_free') }}</span><span><i class="lg-booked"></i>{{ t('cal_booked') }}</span><span><i class="lg-weekend"></i>{{ t('cal_weekend') }}</span></div>
+        </div>
+      </div>
+
+      <!-- location + weather -->
+      <div class="reveal">
+        {{ ornament() }}<h2>{{ t('location_title') }}</h2>
+        <div class="loc-grid">
+          <div class="mini-map" data-mini-map data-lat="{{ coords[0] if coords else '' }}" data-lng="{{ coords[1] if coords else '' }}" data-name="{{ riad.name }}">
+            <div class="mini-map-off">{{ icon('pin') }} {{ riad.address }}</div>
+          </div>
+          <div class="weather card" data-weather data-lat="{{ coords[0] if coords else '' }}" data-lng="{{ coords[1] if coords else '' }}" data-off="{{ t('weather_off') }}" data-locale="{{ {'zh': 'zh-CN', 'fr': 'fr-FR', 'ar': 'ar-MA'}.get(lang, 'en-GB') }}">
+            <div class="w-head"><span class="eyebrow">{{ t('weather_title', city=city_label(riad)) }}</span></div>
+            <div class="w-now"><span class="w-icon skeleton" style="width:64px;height:64px;border-radius:50%"></span><div><div class="w-temp skeleton" style="width:110px;height:38px;border-radius:8px"></div><div class="w-desc muted"></div></div></div>
+            <div class="w-days" data-w-days></div>
+          </div>
+        </div>
+        {% if coords %}<a class="btn btn-ghost btn-sm" style="margin-top:12px" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ coords[0] }}&mlon={{ coords[1] }}#map=17/{{ coords[0] }}/{{ coords[1] }}">{{ icon('pin') }} {{ t('open_in_maps') }}</a>{% endif %}
+      </div>
+
+      <div id="reviews" class="reveal">
+        {{ ornament() }}<h2>{{ t('reviews_title') }}</h2>
+        {% set reply_allowed = current_user and current_user.role == 'admin' %}
+        {% include "_reviews.html" %}
+        {% set target_type = 'riad' %}{% set target_id = riad.id %}
+        {% include "_review_form.html" %}
+      </div>
+    </div>
+
+    <aside id="book">
+      <form class="card booking-box" method="post" action="{{ url_for('main.book_room') }}" data-quote-url="{{ url_for('main.api_quote') }}" data-ok="{{ t('available') }} · {{ t('total') }}" data-date-pair>
+        {{ csrf() }}
+        <h3 style="margin:0">{{ t('book_now') }}</h3>
+        <div class="field"><label>{{ t('select_room') }}</label>
+          <select class="input" name="room_id" required data-room-select>
+            {% for m in rooms %}<option value="{{ m.id }}" data-cap="{{ m.capacity }}" {{ 'selected' if args.get('room')|int == m.id }}>{{ m.name }} — {{ money(m.price_per_night) }} MAD</option>{% endfor %}
+          </select></div>
+        <div class="form-grid" style="gap:10px">
+          <div class="field"><label>{{ t('check_in') }}</label><input class="input" type="date" name="check_in" required value="{{ args.get('check_in', '') }}" data-min-today></div>
+          <div class="field"><label>{{ t('check_out') }}</label><input class="input" type="date" name="check_out" required value="{{ args.get('check_out', '') }}" data-min-today></div>
+        </div>
+        <div class="field"><label>{{ t('guests') }}</label><input class="input" type="number" name="guests" min="1" max="10" value="{{ args.get('guests', 2) }}" required></div>
+        <div class="quote" data-quote hidden></div>
+        {% if current_user %}
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ icon('calendar') }} {{ t('book_now') }}</button>
+        {% else %}
+        <a class="btn btn-primary btn-lg btn-block" href="{{ url_for('auth.login', next=request.full_path) }}">{{ t('login_to_book') }}</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-sm" href="#calendar">{{ icon('calendar') }} {{ t('availability_title') }}</a>
+        <div class="notice">{{ icon('pay') }}<span>{{ t('why_3_d') }}</span></div>
+      </form>
+    </aside>
+  </div>
+</section>
+
+{% if also %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">{{ t('handpicked') }}</span><h2 class="section-title">{{ t('also_liked') }}</h2></div></div>
+    <div class="stay-grid">{% for r in also %}{{ stay_card(r, ['', 'reveal-d1', 'reveal-d2'][loop.index0 % 3]) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% if guides %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">{{ t('why_2_t') }}</span><h2 class="section-title">{{ t('featured_guides') }} · {{ city_label(riad) }}</h2></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">{% for gd in guides %}{{ guide_card(gd) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+

@@ -1,0 +1,17 @@
+{% from "macros.html" import icon, csrf with context %}
+{% if can_review %}
+<form class="card card-pad" method="post" enctype="multipart/form-data" action="{{ url_for('main.add_review', target_type=target_type, target_id=target_id) }}" style="margin-top:16px;display:grid;gap:12px;border-top:4px solid var(--gold-2)">
+  {{ csrf() }}
+  <h3 style="margin:0">{{ t('write_review') }}</h3>
+  <div class="field"><span class="label">{{ t('rating') }}</span>
+    <div class="star-input">
+      {% for i in range(5, 0, -1) %}<input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if i == 5 }}><label for="star{{ i }}" title="{{ i }}">★</label>{% endfor %}
+    </div>
+  </div>
+  <div class="field"><label for="comment">{{ t('comment') }}</label><textarea class="input" id="comment" name="comment" minlength="5" maxlength="500" required></textarea></div>
+  <div class="field"><label for="rphotos">{{ t('add_photos') }}</label><input class="input" id="rphotos" type="file" name="photos" accept="image/*" multiple data-max-files="3"></div>
+  <div><button class="btn btn-primary" type="submit">{{ icon('star') }} {{ t('submit_review') }}</button></div>
+</form>
+{% elif current_user %}
+<p class="hint" style="margin-top:10px">{{ icon('sparkle') }} {{ t('review_hint') }}</p>
+{% endif %}

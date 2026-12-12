@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('nav_register') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-art">
+    <div style="position:relative;display:grid;justify-items:center">
+      <div class="arch-frame"><img src="{{ city_cover(4) }}" alt=""></div>
+      <blockquote>{{ t('register_sub') }}<small>EN · FR · 中文 · العربية</small></blockquote>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card" style="width:min(520px,100%)">
+      <span class="kicker" style="color:var(--gold)">{{ t('brand') }}</span>
+      <h1 style="font-size:2.3rem;margin-top:8px">{{ t('register_title') }}</h1>
+      <p class="muted">{{ t('register_sub') }}</p>
+      <form method="post" class="form-grid" style="display:grid">
+        {{ csrf() }}
+        <div class="field"><label>{{ t('username') }}</label><input class="input" name="username" value="{{ form.get('username', '') }}" required pattern="[A-Za-z0-9_]{3,20}" autocomplete="username"></div>
+        <div class="field"><label>{{ t('full_name') }}</label><input class="input" name="full_name" value="{{ form.get('full_name', '') }}" required maxlength="80"></div>
+        <div class="field full"><label>{{ t('email') }}</label><input class="input" type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email"></div>
+        <div class="field"><label>{{ t('phone') }}</label><input class="input" name="phone" value="{{ form.get('phone', '') }}" placeholder="+86 / +212 …"></div>
+        <div class="field"><label>{{ t('nationality') }}</label><input class="input" name="nationality" value="{{ form.get('nationality', '') }}" list="nations"></div>
+        <datalist id="nations"><option>China</option><option>Morocco</option><option>France</option><option>Spain</option><option>United Kingdom</option><option>Germany</option><option>Japan</option><option>United States</option></datalist>
+        <div class="field"><label>{{ t('password') }}</label><input class="input" type="password" name="password" required minlength="6" autocomplete="new-password"></div>
+        <div class="field"><label>{{ t('confirm_password') }}</label><input class="input" type="password" name="confirm_password" required minlength="6" autocomplete="new-password"></div>
+        <p class="hint full" style="margin:0">{{ t('password_rule') }}</p>
+        <button class="btn btn-primary btn-lg btn-block full" type="submit">{{ t('register_btn') }}</button>
+      </form>
+      <p style="margin-top:18px">{{ t('have_account') }} <a href="{{ url_for('auth.login') }}"><strong>{{ t('nav_login') }}</strong></a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

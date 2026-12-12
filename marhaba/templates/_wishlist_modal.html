@@ -1,0 +1,14 @@
+<div class="wl-modal" data-wl-modal aria-hidden="true"
+     data-default-name="{{ t('favourites') }}" data-api="{{ url_for('main.api_riads', lang=lang) }}">
+  <div class="wl-box" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>{{ t('save_to') }}</h3>
+      <button class="icon-btn" type="button" data-wl-close aria-label="{{ t('close') }}">✕</button>
+    </div>
+    <div data-wl-cols style="display:grid;gap:8px"></div>
+    <form class="wl-new" data-wl-new>
+      <input class="input" name="name" maxlength="40" placeholder="{{ t('new_collection') }}" required>
+      <button class="btn btn-primary btn-sm" type="submit">{{ t('create') }}</button>
+    </form>
+  </div>
+</div>

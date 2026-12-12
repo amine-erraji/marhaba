@@ -1,0 +1,43 @@
+{% from "macros.html" import icon with context %}
+{% macro stay_card(r, delay='') -%}
+<article class="stay reveal {{ delay }}" data-stay="{{ r.id }}">
+  <div class="stay-media skeleton" data-photos>
+    {% for p in r.photos %}<img src="{{ p }}" alt="{{ r.name }} — photo {{ loop.index }}" class="{{ 'on' if loop.first }}" {{ 'loading=lazy' if not loop.first }}>{% endfor %}
+    {% if r.guest_favorite %}<span class="fav-label">{{ icon('medal') }} {{ t('guest_favorite') }}</span>{% endif %}
+    <button class="heart" type="button" data-heart="{{ r.id }}" data-name="{{ r.name }}" data-photo="{{ r.photos[0] }}" aria-label="{{ t('save_to') }}">{{ icon('heart') }}</button>
+    <span class="stay-loc">{{ icon('pin') }} {{ city_label(r) }} · {{ '★' * r.stars }}</span>
+    <div class="photo-dots">{% for p in r.photos %}<i class="{{ 'on' if loop.first }}"></i>{% endfor %}</div>
+  </div>
+  <div class="stay-body">
+    <div class="stay-top">
+      <h3>{{ r.name }}</h3>
+      {% if r.rating.avg %}<span class="score">{{ icon('star') }} {{ "%.1f"|format(r.rating.avg) }} <small>({{ r.rating.count }})</small></span>
+      {% else %}<span class="chip chip-gold">{{ t('no_reviews_yet') }}</span>{% endif %}
+    </div>
+    <div class="stay-facts">
+      <span>{{ icon('bed') }} {{ t('bedrooms', n=r.bedrooms) }}</span>
+      <span>{{ icon('users') }} {{ t('guests_n', n=r.max_guests) }}</span>
+    </div>
+    <div class="amen">
+      {% for a in r.amenities_list[:6] %}<span data-tip="{{ t('amen_' ~ a) }}">{{ icon(a) }}</span>{% endfor %}
+    </div>
+    {% if r.free_rooms >= 2 %}<div class="avail"><i></i>{{ t('available_rooms', n=r.free_rooms) }}</div>
+    {% elif r.free_rooms == 1 %}<div class="avail low"><i></i>{{ t('last_room') }}</div>
+    {% else %}<div class="avail none"><i></i>{{ t('next_free', d=r.next_free.strftime('%d %b') if r.next_free else '—') }}</div>{% endif %}
+    <div class="price-box">
+      <div>
+        <div class="night">{{ mad(r.from_price) }} <small>{{ t('per_night') }}</small></div>
+        <div class="total fee-tip">{{ t('nights_n', n=r.quote.nights) }} · <u>{{ t('total_incl', v=mad(r.quote.total))|safe }}</u>
+          <div class="fee-pop">
+            <div><span>{{ money(r.from_price) }} × {{ r.quote.nights }}</span><span>{{ money(r.quote.base) }}</span></div>
+            <div><span>{{ t('service_fee') }} ({{ (fee_rate * 100)|int }}%)</span><span>{{ money(r.quote.service) }}</span></div>
+            <div><span>{{ t('city_tax') }}</span><span>{{ money(r.quote.tax) }}</span></div>
+            <div class="t"><span>{{ t('total') }}</span><span>{{ mad(r.quote.total) }}</span></div>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-view btn-sm" href="{{ url_for('main.riad_detail', riad_id=r.id, check_in=ci.isoformat(), check_out=co.isoformat(), guests=guests) }}">{{ t('view_riad') }} {{ icon('arrow', 'icon flip-rtl') }}</a>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

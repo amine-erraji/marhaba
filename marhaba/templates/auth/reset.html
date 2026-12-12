@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('reset_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-art">
+    <div style="position:relative;display:grid;justify-items:center">
+      <div class="arch-frame"><img src="{{ city_cover(1) }}" alt=""></div>
+      <blockquote>“Marhaba bikoum” — مرحبا بكم — 欢迎<small>{{ t('hero_kicker') }}</small></blockquote>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <span class="kicker" style="color:var(--gold)">{{ t('brand') }}</span>
+      <h1 style="font-size:2.3rem;margin-top:8px">{{ t('reset_title') }}</h1>
+      <p class="muted">{{ t('reset_sub', name=user.full_name, email=user.email) }}</p>
+      <form method="post">
+        {{ csrf() }}
+        <div class="field"><label for="np">{{ t('new_password') }}</label><input class="input" id="np" type="password" name="new_password" required minlength="6" autofocus autocomplete="new-password"><small class="muted">{{ t('password_hint') }}</small></div>
+        <div class="field"><label for="cp">{{ t('confirm_password') }}</label><input class="input" id="cp" type="password" name="confirm_password" required minlength="6" autocomplete="new-password"></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('reset_btn') }}</button>
+      </form>
+      <p style="margin-top:18px"><a href="{{ url_for('auth.login') }}">← {{ t('back_to_login') }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

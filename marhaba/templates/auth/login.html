@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('nav_login') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-art">
+    <div style="position:relative;display:grid;justify-items:center">
+      <div class="arch-frame"><img src="{{ city_cover(2) }}" alt=""></div>
+      <blockquote>“Marhaba bikoum” — مرحبا بكم — 欢迎<small>{{ t('hero_kicker') }}</small></blockquote>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <span class="kicker" style="color:var(--gold)">{{ t('brand') }}</span>
+      <h1 style="font-size:2.3rem;margin-top:8px">{{ t('login_title') }}</h1>
+      <p class="muted">{{ t('login_sub') }}</p>
+      <form method="post">
+        {{ csrf() }}
+        <div class="field"><label for="login">{{ t('login_or_email') }}</label><input class="input" id="login" name="login" required autofocus autocomplete="username"></div>
+        <div class="field"><label for="password" class="label-row">{{ t('password') }} <a href="{{ url_for('auth.forgot') }}">{{ t('forgot_link') }}</a></label><input class="input" id="password" type="password" name="password" required autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('login_btn') }}</button>
+      </form>
+      <p style="margin-top:18px">{{ t('no_account') }} <a href="{{ url_for('auth.register') }}"><strong>{{ t('nav_register') }}</strong></a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

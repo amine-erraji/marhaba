@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('profile_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('nav_profile') }}</span></div>
+    <h1>{{ t('profile_title') }}</h1>
+    <p>@{{ current_user.username }} · {{ t('member_since') }} {{ current_user.created_at[:10] }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px">
+  <div class="container grid grid-2" style="align-items:start">
+    <form class="card card-pad" method="post" style="display:grid;gap:14px">
+      {{ csrf() }}<input type="hidden" name="action" value="profile">
+      <h3>{{ icon('user') }} {{ t('profile_title') }}</h3>
+      <div class="field"><label>{{ t('username') }}</label><input class="input" value="{{ current_user.username }}" disabled></div>
+      <div class="field"><label>{{ t('email') }}</label><input class="input" value="{{ current_user.email }}" disabled></div>
+      <div class="field"><label>{{ t('full_name') }}</label><input class="input" name="full_name" value="{{ current_user.full_name }}" required></div>
+      <div class="form-grid">
+        <div class="field"><label>{{ t('phone') }}</label><input class="input" name="phone" value="{{ current_user.phone or '' }}"></div>
+        <div class="field"><label>{{ t('nationality') }}</label><input class="input" name="nationality" value="{{ current_user.nationality or '' }}"></div>
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ t('save') }}</button></div>
+    </form>
+    <form class="card card-pad" method="post" style="display:grid;gap:14px">
+      {{ csrf() }}<input type="hidden" name="action" value="password">
+      <h3>{{ icon('shield') }} {{ t('change_password') }}</h3>
+      <div class="field"><label>{{ t('old_password') }}</label><input class="input" type="password" name="old_password" required></div>
+      <div class="field"><label>{{ t('new_password') }}</label><input class="input" type="password" name="new_password" required minlength="6"></div>
+      <div class="field"><label>{{ t('confirm_password') }}</label><input class="input" type="password" name="confirm_password" required minlength="6"></div>
+      <p class="hint" style="margin:0">{{ t('password_rule') }}</p>
+      <div><button class="btn btn-outline" type="submit">{{ t('change_password') }}</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ t('nav_cities') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('nav_cities') }}</span></div>
+    <h1>{{ t('explore_cities') }}</h1>
+    <p>{{ t('brand_tagline') }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px">
+  <div class="container grid grid-2">
+    {% for c in cities %}
+    <a class="city-card" style="min-height:320px" href="{{ url_for('main.city_detail', city_id=c.id) }}">
+      <img src="{{ city_cover(c.id) }}" alt="{{ c.name_en }}" loading="lazy">
+      <div class="inner">
+        <span class="chip chip-white" style="margin-bottom:8px">{{ c.region }}</span>
+        <h3>{{ city_label(c) }}</h3>
+        <div class="alt">{{ c.name_ar }} · {{ c.name_zh }} · {{ c.name_fr }}</div>
+        <p style="margin:8px 0 0;font-size:.9rem;color:#E4ECF7">{{ c.description }}</p>
+        <div class="counts"><span>{{ icon('riad') }} {{ c.riad_count }} {{ t('riads_count') }}</span><span>{{ icon('guide') }} {{ c.guide_count }} {{ t('guides_count') }}</span></div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

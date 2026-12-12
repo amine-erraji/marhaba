@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, guide_card, ornament with context %}
+{% from "_stay_card.html" import stay_card with context %}
+{% block body_class %}home{% endblock %}
+
+
+
+{% block content %}
+<!-- ============================================================ HERO -->
+<section class="cine" data-hero>
+  <div class="cine-slides">
+    {% for src in hero %}<div class="cine-slide {{ 'on' if loop.first }}"><img src="{{ src }}" alt="" {{ 'fetchpriority=high' if loop.first else 'loading=lazy' }}></div>{% endfor %}
+  </div>
+  <div class="clouds"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div></div>
+  <div class="cine-inner">
+    <div>
+      <span class="float-badge"><span class="dot8">{{ icon('check') }}</span>{{ t('authentic_badge') }}</span>
+      <h1>{{ t('hero2_title')|safe }}</h1>
+      <span class="gold-line"></span>
+      <p class="hero-tagline">{{ t('hero2_tagline') }}</p>
+      <p class="lead">{{ t('hero2_sub') }}</p>
+      <p class="hero-sign">{{ t('hero2_sign') }}</p>
+      <form class="search-card" action="{{ url_for('main.riads') }}" method="get" data-date-pair>
+        <div class="field"><label for="city">{{ t('search_city') }}</label>
+          <select class="input" id="city" name="city"><option value="">{{ t('any_city') }}</option>
+            {% for c in cities %}<option value="{{ c.id }}">{{ city_label(c) }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="ci">{{ t('check_in') }}</label><input class="input" type="date" id="ci" name="check_in" value="{{ ci.isoformat() }}" data-min-today></div>
+        <div class="field"><label for="co">{{ t('check_out') }}</label><input class="input" type="date" id="co" name="check_out" value="{{ co.isoformat() }}" data-min-today></div>
+        <div class="field"><label for="g">{{ t('guests') }}</label><input class="input" type="number" id="g" name="guests" min="1" max="10" value="{{ guests }}"></div>
+        <button class="btn btn-gold btn-lg" type="submit">{{ icon('search') }} {{ t('search_btn') }}</button>
+      </form>
+    </div>
+    <aside class="clocks glass" aria-label="{{ t('local_time') }}">
+      <span class="eyebrow" style="color:var(--gold-2)">{{ t('local_time') }}</span>
+      {% for tz, key in [('Africa/Casablanca', 'clock_casa'), ('Asia/Shanghai', 'clock_beijing')] %}
+      <div class="clock" data-clock="{{ tz }}" data-locale="{{ {'zh': 'zh-CN', 'fr': 'fr-FR', 'ar': 'ar-MA'}.get(lang, 'en-GB') }}">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="face" cx="32" cy="32" r="29"/>
+          {% for i in range(12) %}<line x1="32" y1="6" x2="32" y2="{{ 10 if i % 3 else 12 }}" stroke="#D4AE5F" stroke-width="{{ 1.2 if i % 3 else 2.4 }}" transform="rotate({{ i * 30 }} 32 32)"/>{% endfor %}
+          <line class="hand h" x1="32" y1="32" x2="32" y2="18" stroke-width="3.2"/>
+          <line class="hand m" x1="32" y1="32" x2="32" y2="11" stroke-width="2.2"/>
+          <line class="hand sec s" x1="32" y1="36" x2="32" y2="9" stroke-width="1.2"/>
+          <circle cx="32" cy="32" r="2.6" fill="#D4AE5F"/>
+        </svg>
+        <div><div class="city">{{ t(key) }}</div><div class="time" data-time>--:--</div><div class="date" data-date></div></div>
+      </div>
+      {% if loop.first %}<div class="sep"></div>{% endif %}
+      {% endfor %}
+    </aside>
+  </div>
+  <div class="slide-dots" data-dots>{% for s in hero %}<button type="button" class="{{ 'on' if loop.first }}" aria-label="slide {{ loop.index }}"></button>{% endfor %}</div>
+  <a class="scroll-hint" href="#stays"><span></span>{{ t('scroll') }}</a>
+</section>
+
+<div class="container">
+  <div class="stats-strip reveal">
+    <div><strong data-count="{{ stats.riads }}">{{ stats.riads }}</strong><span>{{ t('stat_riads') }}</span></div>
+    <div><strong data-count="{{ stats.guides }}">{{ stats.guides }}</strong><span>{{ t('stat_guides') }}</span></div>
+    <div><strong data-count="{{ stats.cities }}">{{ stats.cities }}</strong><span>{{ t('stat_cities') }}</span></div>
+    <div><strong data-count="{{ stats.reviews }}">{{ stats.reviews }}</strong><span>{{ t('stat_reviews') }}</span></div>
+  </div>
+</div>
+
+<!-- ================================================== HANDPICKED STAYS -->
+<section class="section" id="stays" style="padding-top:80px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Marhaba · مرحبا</span><h2 class="section-title">{{ t('handpicked') }}</h2><p>{{ t('handpicked_sub') }}</p></div>
+      <a class="btn btn-outline" href="{{ url_for('main.riads') }}">{{ t('see_all') }} {{ icon('arrow', 'icon flip-rtl') }}</a>
+    </div>
+    <div class="dates-bar reveal">
+      <span>{{ icon('calendar') }} {{ t('stay_dates') }} <strong>{{ ci.strftime('%d %b') }} → {{ co.strftime('%d %b %Y') }}</strong> · {{ t('nights_n', n=nights) }} · {{ guests }} {{ t('guests')|lower }}</span>
+      <form method="get" action="{{ url_for('main.index') }}#stays" data-date-pair>
+        <input class="input" type="date" name="check_in" value="{{ ci.isoformat() }}" data-min-today>
+        <input class="input" type="date" name="check_out" value="{{ co.isoformat() }}" data-min-today>
+        <input class="input" type="number" name="guests" min="1" max="10" value="{{ guests }}" style="width:72px">
+        <button class="btn btn-primary btn-sm">{{ t('update') }}</button>
+      </form>
+    </div>
+    <div class="stay-grid">
+      {% for r in stays %}{{ stay_card(r, ['', 'reveal-d1', 'reveal-d2'][loop.index0 % 3]) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= MAP -->
+<section class="section section-alt" id="map">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">{{ t('nav_cities') }}</span><h2 class="section-title">{{ t('map_title') }}</h2><p>{{ t('map_sub') }}</p></div></div>
+    <div class="map-wrap reveal">
+      <div class="map-card" data-map-card>
+        <div class="leaflet-host" data-leaflet></div>
+        <script type="application/json" data-map-points>{{ map_points|tojson }}</script>
+        <svg class="map-svg" viewBox="0 0 640 640" role="img" aria-label="Map of Morocco">
+          {% set pts = [(-5.9,35.8),(-5.3,35.9),(-4.4,35.2),(-2.9,35.25),(-2.2,35.1),(-1.75,34.75),(-1.7,33.2),(-1.2,32.6),(-1.5,32.1),(-2.9,31.9),(-3.8,31.6),(-3.7,30.9),(-4.9,30.5),(-5.6,29.9),(-6.5,29.6),(-7.6,29.4),(-8.7,28.7),(-8.67,27.67),(-8.67,26.0),(-12.0,26.0),(-12.0,23.45),(-13.1,22.75),(-13.0,21.33),(-17.05,21.33),(-17.0,21.9),(-16.3,23.0),(-15.8,23.9),(-14.9,24.7),(-14.4,26.2),(-13.6,27.0),(-12.9,27.95),(-11.5,28.2),(-10.2,29.2),(-9.65,30.3),(-9.85,31.4),(-9.25,32.5),(-8.5,33.3),(-7.6,33.6),(-6.85,34.0),(-6.3,35.0)] %}
+          {% macro px(lon) %}{{ '%.1f'|format((lon + 10.6) * 58 + 62) }}{% endmacro %}
+          {% macro py(lat) %}{{ '%.1f'|format((36.3 - lat) * 70 + 34) }}{% endmacro %}
+          <text class="sea-label" x="36" y="560" transform="rotate(-60 36 560)">ATLANTIC OCEAN</text>
+          <text class="sea-label" x="400" y="40">MEDITERRANEAN SEA</text>
+          <path class="morocco" d="M{% for lon, lat in pts %}{{ px(lon) }} {{ py(lat) }} {% if not loop.last %}L{% endif %}{% endfor %}Z"/>
+          <path d="M{{ px(-9.4) }} {{ py(30.6) }} Q{{ px(-7.0) }} {{ py(31.0) }} {{ px(-5.2) }} {{ py(32.2) }} T{{ px(-3.2) }} {{ py(33.6) }}" stroke="#C9B48A" stroke-width="16" fill="none" stroke-linecap="round" opacity=".45"/><text x="{{ px(-6.9) }}" y="{{ py(31.25) }}" style="font-size:11px;letter-spacing:.3em;fill:#9C8660;font-weight:700" transform="rotate(-18 {{ px(-6.9) }} {{ py(31.25) }})">ATLAS</text>
+          {% set casa = (-7.59, 33.57) %}
+          <circle cx="{{ px(casa[0]) }}" cy="{{ py(casa[1]) }}" r="5" fill="#0F2142"/><text x="{{ px(casa[0])|float + 9 }}" y="{{ py(casa[1])|float + 4 }}" style="font-size:12px;fill:#5E6678;font-weight:600">Casablanca</text>
+          {% for c in cities if c.coords %}
+          {% set x = px(c.coords[0])|float %}{% set y = py(c.coords[1])|float %}
+          <g class="marker" data-city="{{ c.id }}" tabindex="0" role="button" aria-label="{{ city_label(c) }}">
+            <circle class="pulse" cx="{{ x }}" cy="{{ y }}" r="14"/>
+            <path class="pin" d="M{{ x }} {{ y }} c-14 -18 -16 -26 -16 -32 a16 16 0 0 1 32 0 c0 6 -2 14 -16 32z" transform="translate(0 -2)"/>
+            <circle cx="{{ x }}" cy="{{ y - 34 }}" r="5.5" fill="#D4AE5F"/>
+            {% set pos = {'Rabat': 'left', 'Essaouira': 'below'}.get(c.name_en, 'right') %}{% set tw = 18 + (money(c.from_price or 0)|length + 4) * 7 %}
+            {% if pos == 'below' %}
+            <text x="{{ x }}" y="{{ y + 22 }}" text-anchor="middle">{{ city_label(c) }}</text>
+            {% if c.from_price %}<rect class="price-tag" x="{{ x - tw / 2 }}" y="{{ y + 28 }}" width="{{ tw }}" height="20" rx="10"/><text class="price-text" x="{{ x }}" y="{{ y + 42 }}" text-anchor="middle">{{ mad(c.from_price) }}</text>{% endif %}
+            {% else %}{% set left = pos == 'left' %}
+            <text x="{{ x - 20 if left else x + 20 }}" y="{{ y - 30 }}" text-anchor="{{ 'end' if left else 'start' }}">{{ city_label(c) }}</text>
+            {% if c.from_price %}<rect class="price-tag" x="{{ x - 18 - tw if left else x + 18 }}" y="{{ y - 24 }}" width="{{ tw }}" height="20" rx="10"/>
+            <text class="price-text" x="{{ x - 18 - tw + 9 if left else x + 27 }}" y="{{ y - 10 }}">{{ mad(c.from_price) }}</text>{% endif %}
+            {% endif %}
+          </g>
+          {% endfor %}
+        </svg>
+        <div class="map-switch" data-map-switch><button type="button" data-layer="map" class="on">Map</button><button type="button" data-layer="sat">Satellite</button></div>
+        <div class="map-legend">{{ icon('pin') }} {{ t('map_sub') }}</div>
+      </div>
+      <div class="map-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <h3 style="margin:0" data-map-title>{{ t('map_all') }}</h3>
+          <button class="btn btn-ghost btn-sm" type="button" data-map-reset>{{ t('map_all') }}</button>
+        </div>
+        <div class="list" data-map-list>
+          {% for r in all_stays %}
+          <a class="mini" href="{{ url_for('main.riad_detail', riad_id=r.id) }}" data-city="{{ r.city_id }}">
+            <img src="{{ r.photos[0] }}" alt="" loading="lazy">
+            <span><strong>{{ r.name }}</strong><small>{{ icon('pin') }} {{ city_label(r) }} · {{ '★' * r.stars }}</small></span>
+            <span class="p">{{ mad(r.from_price) }}<br><small>{{ t('per_night') }}</small></span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== CITIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Maroc · 摩洛哥</span><h2 class="section-title">{{ t('explore_cities') }}</h2></div>
+      <a class="btn btn-outline" href="{{ url_for('main.cities') }}">{{ t('see_all') }} {{ icon('arrow', 'icon flip-rtl') }}</a></div>
+    <div class="grid grid-3">
+      {% for c in cities %}
+      <a class="city-card reveal {{ ['', 'reveal-d1', 'reveal-d2'][loop.index0 % 3] }}" href="{{ url_for('main.city_detail', city_id=c.id) }}">
+        <img src="{{ city_cover(c.id) }}" alt="{{ c.name_en }}" loading="lazy">
+        <div class="inner">
+          <h3>{{ city_label(c) }}</h3>
+          <div class="alt">{{ c.name_ar }} · {{ c.name_zh }}</div>
+          <div class="counts"><span>{{ icon('riad') }} {{ c.riad_count }} {{ t('riads_count') }}</span><span>{{ icon('guide') }} {{ c.guide_count }} {{ t('guides_count') }}</span>{% if c.from_price %}<span>{{ t('from_city', v=money(c.from_price)) }}</span>{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== GUIDES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">{{ t('why_2_t') }}</span><h2 class="section-title">{{ t('featured_guides') }}</h2><p>{{ t('guides_sub') }}</p></div>
+      <a class="btn btn-outline" href="{{ url_for('main.guides') }}">{{ t('see_all') }} {{ icon('arrow', 'icon flip-rtl') }}</a></div>
+    <div class="grid grid-4">{% for gd in guides %}<div class="reveal {{ ['', 'reveal-d1', 'reveal-d2', 'reveal-d3'][loop.index0] }}">{{ guide_card(gd) }}</div>{% endfor %}</div>
+  </div>
+</section>
+
+<!-- ============================================================= WHY -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Marhaba</span><h2 class="section-title">{{ t('why_title') }}</h2></div></div>
+    <div class="grid grid-4">
+      <div class="feature reveal"><div class="badge8" style="background:var(--navy)">{{ icon('riad') }}</div><h3>{{ t('why_1_t') }}</h3><p>{{ t('why_1_d') }}</p></div>
+      <div class="feature reveal reveal-d1"><div class="badge8" style="background:var(--navy)">{{ icon('badge') }}</div><h3>{{ t('why_2_t') }}</h3><p>{{ t('why_2_d') }}</p></div>
+      <div class="feature reveal reveal-d2"><div class="badge8" style="background:var(--gold)">{{ icon('pay') }}</div><h3>{{ t('why_3_t') }}</h3><p>{{ t('why_3_d') }}</p></div>
+      <div class="feature reveal reveal-d3"><div class="badge8" style="background:var(--navy)">{{ icon('globe') }}</div><h3>{{ t('why_4_t') }}</h3><p>{{ t('why_4_d') }}</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

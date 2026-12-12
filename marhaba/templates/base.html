@@ -1,0 +1,133 @@
+{% from "macros.html" import icon, logo, csrf with context %}<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('brand') }} — {{ t('brand_tagline') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('hero_sub') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>try{var th=localStorage.getItem("marhaba-theme");if(th)document.documentElement.setAttribute("data-theme",th);}catch(e){}</script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block layout %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="lantern-red" cx="45%" cy="42%" r="62%"><stop offset="0" stop-color="#FF7A52"/><stop offset=".65" stop-color="#D42A22"/><stop offset="1" stop-color="#97130F"/></radialGradient>
+  <symbol id="lantern" viewBox="0 0 18 22">
+    <path d="M9 0v3.4" stroke="#D4AE5F" stroke-width=".8"/>
+    <rect x="5.6" y="3" width="6.8" height="1.9" rx=".6" fill="#D4AE5F"/>
+    <ellipse cx="9" cy="10" rx="6.6" ry="5.4" fill="url(#lantern-red)"/>
+    <path d="M9 4.8v10.4M5.9 5.6c-1.7 2.8-1.7 6 0 8.8M12.1 5.6c1.7 2.8 1.7 6 0 8.8" stroke="#7E0E0B" stroke-width=".55" fill="none" opacity=".65"/>
+    <rect x="5.6" y="14.9" width="6.8" height="1.9" rx=".6" fill="#D4AE5F"/>
+    <path d="M9 16.8v5M7.7 16.9l-.7 4.7M10.3 16.9l.7 4.7" stroke="#E9C46A" stroke-width=".7" fill="none"/>
+  </symbol></defs></svg>
+<div class="deco-band" aria-hidden="true">
+  <div class="zellij"></div>
+  <div class="lanterns">{% for i in range(16) %}<span class="lantern" style="--d:{{ '%.2f'|format((i * 1.37) % 5.5) }}s"><svg><use href="#lantern"/></svg></span>{% endfor %}</div>
+</div>
+<header class="site-header">
+  <nav class="container nav">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      {{ logo() }}
+      <span><span class="brand-name">{{ t('brand') }}</span><span class="brand-tag">{{ t('brand_tagline') }}</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Menu" data-toggle-nav>{{ icon('menu') }}</button>
+    {% set ep = request.endpoint or '' %}
+    <div class="nav-links" id="nav-links">
+      <a href="{{ url_for('main.index') }}" class="{{ 'active' if ep == 'main.index' }}">{{ t('nav_home') }}</a>
+      <a href="{{ url_for('main.riads') }}" class="{{ 'active' if ep.startswith('main.riad') }}">{{ t('nav_riads') }}</a>
+      <a href="{{ url_for('main.guides') }}" class="{{ 'active' if ep.startswith('main.guide') }}">{{ t('nav_guides') }}</a>
+      <a href="{{ url_for('main.cities') }}" class="{{ 'active' if ep.startswith('main.cit') }}">{{ t('nav_cities') }}</a>
+      {% if current_user and current_user.role == 'guide' %}<a href="{{ url_for('guide.dashboard') }}" class="{{ 'active' if ep.startswith('guide.') }}">{{ t('nav_my_tours') }}{% set n = unread() %}{% if n %} <span class="nav-badge">{{ n }}</span>{% endif %}</a>
+      {% elif current_user %}<a href="{{ url_for('main.my_bookings') }}" class="{{ 'active' if ep in ('main.my_bookings', 'main.booking_detail') }}">{{ t('nav_my_bookings') }}{% set n = unread() %}{% if n %} <span class="nav-badge">{{ n }}</span>{% endif %}</a>{% endif %}
+    </div>
+    <div class="nav-tools">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle title="{{ t('theme_toggle') }}" aria-label="{{ t('theme_toggle') }}">
+        <svg class="moon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="sun icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn" href="{{ url_for('main.wishlist') }}" title="{{ t('wishlist') }}" aria-label="{{ t('wishlist') }}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.2 3.9 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4c3.4 0 5.7 3.2 4.5 6.7C19.5 15.4 12 20 12 20z"/></svg>
+        <span class="count" data-wl-count hidden>0</span>
+      </a>
+      <label class="cur-switch" title="{{ t('currency') }} · {{ t('rates_note') }}">
+        <select data-currency aria-label="{{ t('currency') }}" data-rates='{{ currencies|tojson }}'>
+          {% for code in currencies %}<option value="{{ code }}">{{ code }}</option>{% endfor %}
+        </select>
+      </label>
+      <details class="menu">
+        <summary>{{ icon('globe') }} {{ languages[lang] }}</summary>
+        <div class="menu-panel">
+          {% for code, label in languages.items() %}
+          <a href="{{ url_for('set_language', code=code) }}" class="{{ 'current' if code == lang }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </details>
+      {% if current_user %}
+      <details class="menu">
+        <summary><span class="avatar">{{ current_user.full_name[:1] }}</span> {{ current_user.username }}</summary>
+        <div class="menu-panel">
+          {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">{{ icon('chart') }} {{ t('nav_admin') }}</a>{% endif %}
+          {% if current_user.role == 'guide' %}<a href="{{ url_for('guide.dashboard') }}">{{ icon('guide') }} {{ t('nav_my_tours') }}</a>{% endif %}
+          <a href="{{ url_for('main.my_bookings') }}">{{ icon('calendar') }} {{ t('nav_my_bookings') }}</a>
+          <a href="{{ url_for('auth.profile') }}">{{ icon('user') }} {{ t('nav_profile') }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button type="submit">{{ icon('logout', 'icon flip-rtl') }} {{ t('nav_logout') }}</button></form>
+        </div>
+      </details>
+      {% else %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+
+{% include "_flashes.html" %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="{{ url_for('main.index') }}" style="color:#fff">{{ logo() }}<span><span class="brand-name">{{ t('brand') }}</span><span class="brand-tag" style="color:var(--gold-2)">{{ t('brand_tagline') }}</span></span></a>
+        <p style="margin-top:16px;font-size:.92rem;max-width:380px">{{ t('footer_about') }}</p>
+      </div>
+      <div>
+        <h4>{{ t('footer_explore') }}</h4>
+        <ul>
+          <li><a href="{{ url_for('main.riads') }}">{{ t('nav_riads') }}</a></li>
+          <li><a href="{{ url_for('main.guides') }}">{{ t('nav_guides') }}</a></li>
+          <li><a href="{{ url_for('main.cities') }}">{{ t('nav_cities') }}</a></li>
+          <li><a href="{{ url_for('main.my_bookings') }}">{{ t('nav_my_bookings') }}</a></li>
+          <li><a href="{{ url_for('main.wishlist') }}">{{ t('wishlist') }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>{{ t('footer_tech') }}</h4>
+        <ul class="tech-list">
+          <li>Python · Flask</li>
+          <li>MySQL / MariaDB</li>
+          <li>Leaflet · OpenStreetMap · 高德地图</li>
+          <li>Apache ECharts <span class="flag">CN</span></li>
+          <li>Alipay · WeChat Pay · UnionPay <span class="flag">DEMO</span></li>
+          <li>EN · FR · 中文 · العربية</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{ 2026 }} {{ t('brand') }} · {{ t('footer_rights') }}</span>
+      <span>{% for code, label in languages.items() %}<a href="{{ url_for('set_language', code=code) }}" style="margin-inline-start:12px">{{ label }}</a>{% endfor %}</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+{% include "_wishlist_modal.html" %}
+{% include "_lightbox.html" %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/premium.js') }}"></script>
+<script src="{{ url_for('static', filename='js/features.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

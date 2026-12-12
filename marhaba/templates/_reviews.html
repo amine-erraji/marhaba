@@ -1,0 +1,29 @@
+{% from "macros.html" import stars, csrf with context %}
+<div class="card card-pad">
+  {% if reviews %}
+  {% for v in reviews %}
+  <div class="review">
+    <span class="avatar" style="width:44px;height:44px;font-size:1rem;background:{{ ['var(--navy)','var(--gold)','var(--blue-400)','var(--terracotta)'][loop.index0 % 4] }}">{{ v.full_name[:1] }}</span>
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="who">{{ v.full_name }} {% if v.nationality %}<small class="muted">· {{ v.nationality }}</small>{% endif %}</span>
+        <span>{{ stars(v.rating) }}</span>
+      </div>
+      <div class="when">{{ v.created_at[:10] }}</div>
+      <p>{{ v.comment }}</p>
+      {% set pics = (review_photos or {}).get(v.id, []) %}
+      {% if pics %}<div class="review-pics">{% for p in pics %}<button type="button" class="rp" data-zoom-src="{{ url_for('static', filename=p) }}"><img src="{{ url_for('static', filename=p) }}" alt="photo" loading="lazy"></button>{% endfor %}</div>{% endif %}
+      {% if v.reply %}
+      <div class="owner-reply"><strong>{{ t('owner_reply', name=reply_name or t('brand')) }}</strong><span class="when"> · {{ (v.replied_at or '')[:10] }}</span><p>{{ v.reply }}</p></div>
+      {% elif reply_allowed %}
+      <form class="reply-form" method="post" action="{{ url_for('main.reply_review', review_id=v.id) }}">{{ csrf() }}<input type="hidden" name="next" value="{{ request.path }}#reviews">
+        <input class="input" name="reply" maxlength="600" placeholder="{{ t('reply_ph') }}" required>
+        <button class="btn btn-outline btn-sm">{{ t('reply') }}</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="muted" style="margin:0">{{ t('no_reviews') }}</p>
+  {% endif %}
+</div>

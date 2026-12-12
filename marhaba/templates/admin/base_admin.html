@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, logo, csrf with context %}
+{% block body_class %}admin-body{% endblock %}
+{% block layout %}
+{% set ep = request.endpoint or '' %}
+<div class="admin">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">{{ logo() }}<span><span class="brand-name">{{ t('brand') }}</span><span class="brand-tag">{{ t('admin_panel') }}</span></span></a>
+    <nav class="side-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if ep == 'admin.dashboard' }}">{{ icon('chart') }} {{ t('admin_dashboard') }}</a>
+      <div class="side-label">{{ t('nav_riads') }} & {{ t('nav_guides') }}</div>
+      <a href="{{ url_for('admin.riads') }}" class="{{ 'on' if ep in ('admin.riads', 'admin.riad_form', 'admin.rooms') }}">{{ icon('riad') }} {{ t('admin_riads') }}</a>
+      <a href="{{ url_for('admin.guides') }}" class="{{ 'on' if ep in ('admin.guides', 'admin.guide_form') }}">{{ icon('guide') }} {{ t('admin_guides') }}</a>
+      <a href="{{ url_for('admin.cities') }}" class="{{ 'on' if ep == 'admin.cities' }}">{{ icon('city') }} {{ t('admin_cities') }}</a>
+      <div class="side-label">{{ t('kpi_bookings') }}</div>
+      <a href="{{ url_for('admin.bookings') }}" class="{{ 'on' if ep == 'admin.bookings' }}">{{ icon('calendar') }} {{ t('admin_bookings') }}</a>
+      <a href="{{ url_for('admin.users') }}" class="{{ 'on' if ep == 'admin.users' }}">{{ icon('users') }} {{ t('admin_users') }}</a>
+      <a href="{{ url_for('admin.reviews') }}" class="{{ 'on' if ep == 'admin.reviews' }}">{{ icon('star') }} {{ t('admin_reviews') }}</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-label">{{ t('language') }}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 10px">
+        {% for code, label in languages.items() %}<a class="chip" style="{{ 'background:var(--gold-2);color:var(--navy)' if code == lang else 'background:rgba(255,255,255,.08);color:#C3D2E8' }}" href="{{ url_for('set_language', code=code) }}">{{ label }}</a>{% endfor %}
+      </div>
+      <nav class="side-nav">
+        <a href="{{ url_for('main.index') }}">{{ icon('home') }} {{ t('back_to_site') }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn btn-ghost btn-block" style="color:#C3D2E8;border-color:rgba(255,255,255,.15);justify-content:flex-start">{{ icon('logout', 'icon flip-rtl') }} {{ t('nav_logout') }}</button></form>
+      </nav>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <div class="admin-top">
+      <div><h1>{% block page_title %}{% endblock %}</h1><div class="sub">{% block page_sub %}{{ t('admin_panel') }} · {{ current_user.full_name }}{% endblock %}</div></div>
+      <div class="toolbar">{% block actions %}{% endblock %}
+        <button class="icon-btn bell" type="button" data-bell title="{{ t('notif_live') }}">{{ icon('bell') }}<span class="count" data-bell-count hidden>0</span></button></div>
+    </div>
+    {% include "_flashes.html" %}
+    {% block admin_content %}{% endblock %}
+    <div class="toasts" data-toasts data-api="{{ url_for('admin.api_notifications') }}"
+         data-labels='{{ {"room": t("notif_room"), "guide": t("notif_guide"), "payment": t("notif_payment"), "review": t("notif_review"), "from": t("notif_from")}|tojson }}'
+         data-links='{{ {"room": url_for("main.booking_detail", btype="room", booking_id=0), "guide": url_for("main.booking_detail", btype="guide", booking_id=0), "payment": url_for("admin.bookings"), "review": url_for("admin.reviews")}|tojson }}'></div>
+  </div>
+</div>
+{% endblock %}

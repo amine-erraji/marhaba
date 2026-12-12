@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('admin_cities') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('admin_cities') }}{% endblock %}
+{% block admin_content %}
+<div class="dash-grid" style="margin-top:20px;grid-template-columns:1.6fr 1fr">
+  <div class="panel"><div class="table-wrap"><table class="table">
+    <thead><tr><th></th><th>English / Français</th><th>中文 / العربية</th><th>{{ t('region') }}</th><th>{{ t('nav_riads') }}</th><th>{{ t('nav_guides') }}</th><th>{{ t('actions') }}</th></tr></thead>
+    <tbody>
+    {% for c in cities %}
+    <tr><td><div class="thumb"><img src="{{ city_cover(c.id) }}" alt=""></div></td>
+      <td><strong>{{ c.name_en }}</strong><br><small class="muted">{{ c.name_fr }}</small></td>
+      <td>{{ c.name_zh }}<br><small class="muted">{{ c.name_ar }}</small></td>
+      <td>{{ c.region }}</td><td>{{ c.riad_count }}</td><td>{{ c.guide_count }}</td>
+      <td><div class="row-actions">
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin.cities', edit=c.id) }}">{{ icon('edit') }}</a>
+        <form class="inline" method="post" action="{{ url_for('admin.city_delete', city_id=c.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ csrf() }}<button class="btn btn-danger btn-sm" {{ 'disabled' if c.riad_count or c.guide_count }}>{{ icon('trash') }}</button></form>
+      </div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div></div>
+  {% set e = editing or {} %}
+  <form class="panel" method="post" style="display:grid;gap:12px;align-content:start">
+    {{ csrf() }}
+    <h3 style="font-family:var(--font-body);font-size:1rem">{{ t('edit') if editing else t('add_new') }}</h3>
+    {% if editing %}<input type="hidden" name="id" value="{{ e.id }}">{% endif %}
+    <div class="form-grid">
+      <div class="field"><label>English</label><input class="input" name="name_en" value="{{ e.name_en or '' }}" required></div>
+      <div class="field"><label>Français</label><input class="input" name="name_fr" value="{{ e.name_fr or '' }}" required></div>
+      <div class="field"><label>简体中文</label><input class="input" name="name_zh" value="{{ e.name_zh or '' }}" required></div>
+      <div class="field"><label>العربية</label><input class="input" name="name_ar" value="{{ e.name_ar or '' }}" required dir="rtl"></div>
+    </div>
+    <div class="field"><label>{{ t('region') }}</label><input class="input" name="region" value="{{ e.region or '' }}" required></div>
+    <div class="field"><label>{{ t('theme') }}</label>
+      <select class="input" name="theme">{% for th in themes %}<option value="{{ th }}" {{ 'selected' if e.theme == th }}>{{ th }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('description') }}</label><textarea class="input" name="description">{{ e.description or '' }}</textarea></div>
+    <div class="form-actions">{% if editing %}<a class="btn btn-ghost" href="{{ url_for('admin.cities') }}">{{ t('cancel') }}</a>{% endif %}<button class="btn btn-primary" type="submit">{{ t('save') }}</button></div>
+  </form>
+</div>
+{% endblock %}

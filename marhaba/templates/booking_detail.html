@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, csrf with context %}
+{% block title %}{{ t('booking_no') }} {{ b.booking_no }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <a href="{{ url_for('main.my_bookings') }}">{{ t('nav_my_bookings') }}</a> / <span>{{ b.booking_no }}</span></div>
+    <h1>{{ t('pay_title') if b.status == 'pending' else t('receipt') }}</h1>
+    <p>{{ t('booking_no') }} {{ b.booking_no }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px">
+  <div class="container checkout">
+    <div class="card card-pad">
+      {% if b.status == 'pending' %}
+      <h2 style="font-size:1.5rem">{{ t('choose_method') }}</h2>
+      <form method="post" data-pay-form>
+        {{ csrf() }}
+        <div class="methods">
+          {% for m in methods %}
+          <label class="method m-{{ m }}">
+            <input type="radio" name="method" value="{{ m }}" {{ 'checked' if loop.first }} required>
+            <span class="logo">{% if m == 'card' %}{{ icon('pay') }}{% else %}{{ {'alipay': '支', 'wechat': '微', 'unionpay': '银'}[m] }}{% endif %}</span>
+            <span><strong>{{ t('method_' ~ m) }}</strong><small class="muted">{{ {'alipay': '支付宝', 'wechat': '微信支付', 'unionpay': '银联云闪付', 'card': 'Visa · Mastercard'}[m] }}</small></span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="pay-panel">
+          <div class="qr" data-qr data-seed="{{ b.booking_no }}"><canvas width="29" height="29"></canvas><div class="demo"><span>DEMO</span></div></div>
+          <div style="display:grid;gap:10px">
+            <strong data-pay-label>{{ t('scan_to_pay') }}</strong>
+            <span class="amount-due">{{ mad(b.total_price) }}</span>
+            <span class="price-cny" style="font-size:.9rem">{{ t('approx_cny', v=cny(b.total_price)) }}</span>
+          </div>
+        </div>
+        <div class="notice" style="margin:16px 0">{{ icon('shield') }}<span>{{ t('simulated_notice') }}</span></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ icon('check') }} {{ t('confirm_payment') }} · {{ mad(b.total_price) }}</button>
+      </form>
+      {% else %}
+      <div style="text-align:center;padding:20px 0">
+        {% if b.status in ('confirmed', 'completed') %}
+        <div class="success-seal">{{ icon('check') }}</div>
+        <h2 style="font-size:1.6rem">{{ t('status_' ~ b.status) }}</h2>
+        {% if payment %}<p class="muted">{{ t('paid_with') }} <strong>{{ t('method_' ~ payment.method) }}</strong> · {{ t('transaction') }} {{ payment.transaction_no }}<br>{{ payment.paid_at }}</p>{% endif %}
+        {% if qr %}<div class="qr-box">{{ qr|safe }}<small>{{ t('scan_verify') }}</small></div>{% endif %}
+        {% if b.user_id == current_user.id or current_user.role == 'admin' %}<a class="btn btn-gold" style="margin-top:12px" href="{{ url_for('main.booking_pdf', btype=btype, booking_id=b.id) }}">{{ icon('pay') }} {{ t('download_pdf') }}</a>{% endif %}
+        {% else %}
+        <div class="success-seal" style="background:#9A9184">{{ icon('x') }}</div>
+        <h2 style="font-size:1.6rem">{{ t('status_cancelled') }}</h2>
+        {% if payment and payment.status == 'refunded' %}<p class="muted">{{ t('method_' ~ payment.method) }} · refunded · {{ payment.transaction_no }}</p>{% endif %}
+        {% endif %}
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+          <a class="btn btn-outline" href="{{ url_for('main.my_bookings', tab='guides' if btype == 'guide' else 'rooms') }}">{{ t('nav_my_bookings') }}</a>
+          <a class="btn btn-ghost" href="{{ url_for('main.index') }}">{{ t('go_home') }}</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="card receipt">
+      <div class="receipt-head">
+        <span class="kicker" style="color:var(--gold-2)">{{ t('receipt') }}</span>
+        <h2>{{ b.riad_name if btype == 'room' else b.guide_name }}</h2>
+        <div style="color:#D7E5F6;font-size:.9rem;margin-top:4px">{{ icon('pin') }} {{ city_label(b) }}</div>
+      </div>
+      <div class="receipt-body">
+        <div class="receipt-line"><span>{{ t('booking_no') }}</span><strong>{{ b.booking_no }}</strong></div>
+        <div class="receipt-line"><span>{{ t('status') }}</span>{{ status_badge(b.status) }}</div>
+        {% if btype == 'room' %}
+        <div class="receipt-line"><span>{{ t('select_room') }}</span><strong>{{ b.room_name }} · {{ t('type_' ~ b.room_type) }}</strong></div>
+        <div class="receipt-line"><span>{{ t('check_in') }}</span><strong>{{ b.check_in }}</strong></div>
+        <div class="receipt-line"><span>{{ t('check_out') }}</span><strong>{{ b.check_out }}</strong></div>
+        <div class="receipt-line"><span>{{ t('nights')|capitalize }} · {{ t('guests') }}</span><strong>{{ b.nights }} · {{ b.guests }}</strong></div>
+        {% else %}
+        <div class="receipt-line"><span>{{ t('tour_date') }}</span><strong>{{ b.tour_date }}</strong></div>
+        <div class="receipt-line"><span>{{ t('people') }}</span><strong>{{ b.people }}</strong></div>
+        <div class="receipt-line"><span>{{ t('languages') }}</span><strong>{{ b.languages }}</strong></div>
+        {% if b.note %}<div class="receipt-line"><span>{{ t('note') }}</span><strong style="font-weight:500">{{ b.note }}</strong></div>{% endif %}
+        {% endif %}
+        <div class="receipt-line"><span>{{ t('booked_on') }}</span><strong>{{ b.created_at[:16] }}</strong></div>
+        <div class="receipt-line" style="font-size:1.1rem"><span>{{ t('total') }}</span><strong>{{ mad(b.total_price) }}<span class="price-cny">{{ t('approx_cny', v=cny(b.total_price)) }}</span></strong></div>
+      </div>
+    </aside>
+  </div>
+  {% if can_chat %}
+  <div class="container" style="margin-top:28px">
+    <div class="card chat" data-chat data-api="{{ url_for('main.api_messages', booking_id=b.id) }}" data-empty="{{ t('chat_empty') }}">
+      <div class="chat-head">
+        <div><span class="eyebrow">{{ t('chat_title') }}</span>
+          <h3 style="margin:4px 0 0">{{ t('chat_with_tourist') if current_user.role == 'guide' else t('chat_with_guide') }}</h3></div>
+        <span class="live-dot">{{ t('notif_live') }}</span>
+      </div>
+      <div class="chat-log" data-chat-log><div class="sk-line skeleton" style="width:60%;height:38px;border-radius:14px"></div><div class="sk-line skeleton" style="width:45%;height:38px;border-radius:14px;margin-inline-start:auto"></div></div>
+      {% if b.status != 'cancelled' %}
+      <form class="chat-form" data-chat-form>{{ csrf() }}
+        <input class="input" name="body" maxlength="1000" placeholder="{{ t('chat_ph') }}" autocomplete="off" required>
+        <button class="btn btn-primary" type="submit">{{ icon('arrow', 'icon flip-rtl') }} {{ t('send') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, guide_img, csrf with context %}
+{% block title %}{{ t('admin_guides') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ (t('edit') ~ ' · ' ~ guide.name) if guide_id else (t('add_new') ~ ' · ' ~ t('guide')) }}{% endblock %}
+{% block actions %}<a class="btn btn-ghost" href="{{ url_for('admin.guides') }}">{{ t('back') }}</a>{% endblock %}
+{% block admin_content %}
+<form class="panel" method="post" enctype="multipart/form-data" style="margin-top:20px;display:grid;grid-template-columns:1fr 240px;gap:28px">
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="field"><label>{{ t('name') }}</label><input class="input" name="name" value="{{ guide.name or '' }}" required></div>
+    <div class="field"><label>{{ t('license') }}</label><input class="input" name="license_no" value="{{ guide.license_no or '' }}" required placeholder="MA-GT-2024-0001"></div>
+    <div class="field"><label>{{ t('city') }}</label>
+      <select class="input" name="city_id">{% for c in cities %}<option value="{{ c.id }}" {{ 'selected' if guide.city_id|string == c.id|string }}>{{ city_label(c) }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('languages') }}</label><input class="input" name="languages" value="{{ guide.languages or '' }}" required placeholder="Arabic, French, English, Chinese"></div>
+    <div class="field"><label>{{ t('price_day') }}</label><input class="input" type="number" name="price_per_day" min="1" step="10" value="{{ guide.price_per_day|int if guide.price_per_day else '' }}" required></div>
+    <div class="field"><label>{{ t('max_group') }}</label><input class="input" type="number" name="max_group" min="1" max="20" value="{{ guide.max_group or 8 }}" required></div>
+    <div class="field full"><label>{{ t('speciality') }}</label><input class="input" name="speciality" value="{{ guide.speciality or '' }}"></div>
+    <div class="field full"><label>{{ t('bio') }}</label><textarea class="input" name="bio" rows="5">{{ guide.bio or '' }}</textarea></div>
+    <div class="form-actions full"><button class="btn btn-primary" type="submit">{{ icon('check') }} {{ t('save') }}</button></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start;justify-items:center">
+    <span class="label">{{ t('photo') }}</span>
+    <div class="guide-photo" style="width:170px;height:170px"><img src="{{ guide_img(guide) if guide_id else url_for('static', filename='img/favicon.svg') }}" alt="" data-preview></div>
+    <input class="input" type="file" name="photo" accept="image/*" data-preview-input>
+    <span class="hint">{{ t('leave_empty_keep') }}</span>
+  </div>
+</form>
+{% endblock %}

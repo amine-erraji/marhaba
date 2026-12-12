@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, riad_img, guide_img, csrf with context %}
+{% block title %}{{ t('my_bookings_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('nav_my_bookings') }}</span></div>
+    <h1>{{ t('my_bookings_title') }}</h1>
+    <p>{{ current_user.full_name }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:30px">
+  <div class="container">
+    <div class="tabs">
+      <a href="{{ url_for('main.my_bookings', tab='rooms') }}" class="{{ 'on' if tab != 'guides' }}">{{ icon('riad') }} {{ t('tab_rooms') }} <span class="count">{{ rooms|length }}</span></a>
+      <a href="{{ url_for('main.my_bookings', tab='guides') }}" class="{{ 'on' if tab == 'guides' }}">{{ icon('guide') }} {{ t('tab_guides') }} <span class="count">{{ tours|length }}</span></a>
+    </div>
+
+    {% set items = tours if tab == 'guides' else rooms %}
+    {% set btype = 'guide' if tab == 'guides' else 'room' %}
+    {% if not items %}
+    <div class="empty">{{ icon('calendar') }}<p>{{ t('no_bookings') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('main.guides' if btype == 'guide' else 'main.riads') }}">{{ t('nav_guides' if btype == 'guide' else 'nav_riads') }}</a></div>
+    {% endif %}
+    {% for b in items %}
+    <div class="booking-item">
+      {% if btype == 'room' %}
+      <a class="thumb" href="{{ url_for('main.riad_detail', riad_id=b.riad_id) }}"><img src="{{ riad_img({'id': b.riad_id, 'image': b.image}) }}" alt=""></a>
+      <div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">{{ status_badge(b.status) }}<small class="muted">{{ t('booking_no') }} {{ b.booking_no }}</small></div>
+        <h3 style="margin-top:6px">{{ b.riad_name }}</h3>
+        <div class="facts">
+          <span>{{ icon('pin') }} {{ city_label(b) }}</span><span>{{ icon('bed') }} {{ b.room_name }}</span>
+          <span>{{ icon('calendar') }} {{ b.check_in }} → {{ b.check_out }} ({{ b.nights }} {{ t('nights') }})</span><span>{{ icon('users') }} {{ b.guests }}</span>
+        </div>
+      </div>
+      {% else %}
+      <a class="thumb" href="{{ url_for('main.guide_detail', guide_id=b.guide_id) }}"><img src="{{ guide_img({'id': b.guide_id, 'photo': b.photo}) }}" alt=""></a>
+      <div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">{{ status_badge(b.status) }}<small class="muted">{{ t('booking_no') }} {{ b.booking_no }}</small></div>
+        <h3 style="margin-top:6px">{{ b.guide_name }}</h3>
+        <div class="facts"><span>{{ icon('pin') }} {{ city_label(b) }}</span><span>{{ icon('calendar') }} {{ b.tour_date }}</span><span>{{ icon('users') }} {{ b.people }}</span></div>
+      </div>
+      {% endif %}
+      <div class="side">
+        <div class="price">{{ mad(b.total_price) }}<span class="price-cny">{{ t('approx_cny', v=cny(b.total_price)) }}</span></div>
+        <div class="row-actions">
+          {% if b.status == 'pending' %}<a class="btn btn-gold btn-sm" href="{{ url_for('main.booking_detail', btype=btype, booking_id=b.id) }}">{{ icon('pay') }} {{ t('pay_now') }}</a>
+          {% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('main.booking_detail', btype=btype, booking_id=b.id) }}">{{ icon('eye') }} {{ t('receipt') }}</a>{% endif %}
+          {% if b.reviewable %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.riad_detail', riad_id=b.riad_id) if btype == 'room' else url_for('main.guide_detail', guide_id=b.guide_id) }}#reviews">{{ icon('star') }} {{ t('review_now') }}</a>{% endif %}
+          {% if b.cancellable %}
+          <form class="inline" method="post" action="{{ url_for('main.cancel', btype=btype, booking_id=b.id) }}" data-confirm="{{ t('confirm_cancel') }}">{{ csrf() }}<button class="btn btn-danger btn-sm" type="submit">{{ t('cancel') }}</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

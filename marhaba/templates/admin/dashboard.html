@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, status_badge with context %}
+{% block title %}{{ t('admin_dashboard') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('admin_dashboard') }}{% endblock %}
+{% block actions %}<span class="ec-badge">{{ icon('chart') }} <span>{{ t('chart_engine') }}</span> <b data-engine>…</b></span>{% endblock %}
+{% block admin_content %}
+{% set k = stats.kpi %}
+<div class="kpis">
+  <div class="kpi"><span class="k-icon" style="background:var(--blue)">{{ icon('users') }}</span><span class="k-val">{{ k.users }}</span><span class="k-lbl">{{ t('kpi_tourists') }}</span></div>
+  <div class="kpi"><span class="k-icon" style="background:var(--terracotta)">{{ icon('riad') }}</span><span class="k-val">{{ k.riads }}</span><span class="k-lbl">{{ t('kpi_riads') }}</span></div>
+  <div class="kpi"><span class="k-icon" style="background:var(--mint)">{{ icon('guide') }}</span><span class="k-val">{{ k.guides }}</span><span class="k-lbl">{{ t('kpi_guides') }}</span></div>
+  <div class="kpi"><span class="k-icon" style="background:var(--navy)">{{ icon('calendar') }}</span><span class="k-val">{{ k.room_bookings + k.guide_bookings }}</span><span class="k-lbl">{{ t('kpi_bookings') }}</span></div>
+  <div class="kpi"><span class="k-icon" style="background:var(--gold)">{{ icon('money') }}</span><span class="k-val">{{ money(k.revenue / 1000) }}k</span><span class="k-lbl">{{ t('kpi_revenue') }}</span></div>
+  <div class="kpi"><span class="k-icon" style="background:#9A6F12">{{ icon('clock') }}</span><span class="k-val">{{ k.pending }}</span><span class="k-lbl">{{ t('kpi_pending') }}</span></div>
+</div>
+
+<div class="dash-grid">
+  <div class="panel"><div class="panel-head"><h3>{{ t('chart_monthly') }}</h3></div><div class="chart" id="ch-monthly"></div></div>
+  <div class="panel"><div class="panel-head"><h3>{{ t('chart_methods') }}</h3></div><div class="chart" id="ch-methods"></div></div>
+</div>
+<div class="dash-grid-3">
+  <div class="panel"><div class="panel-head"><h3>{{ t('chart_city') }}</h3></div><div class="chart chart-sm" id="ch-city"></div></div>
+  <div class="panel"><div class="panel-head"><h3>{{ t('chart_nationality') }}</h3></div><div class="chart chart-sm" id="ch-nat"></div></div>
+  <div class="panel"><div class="panel-head"><h3>{{ t('chart_status') }}</h3></div><div class="chart chart-sm" id="ch-status"></div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h3>{{ t('recent_bookings') }}</h3><a class="btn btn-outline btn-sm" href="{{ url_for('admin.bookings') }}">{{ t('see_all') }}</a></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{{ t('booking_no') }}</th><th>{{ t('type') }}</th><th>{{ t('customer') }}</th><th>{{ t('item') }}</th><th>{{ t('amount') }}</th><th>{{ t('status') }}</th><th>{{ t('created') }}</th></tr></thead>
+    <tbody>
+    {% for b in recent %}
+      <tr><td><a href="{{ url_for('main.booking_detail', btype=b.btype, booking_id=b.id) }}">{{ b.booking_no }}</a></td>
+        <td><span class="chip {{ 'chip-mint' if b.btype == 'guide' }}">{{ t(b.btype) }}</span></td>
+        <td>{{ b.full_name }}</td><td>{{ b.item }}</td><td><strong>{{ money(b.total_price) }}</strong> MAD</td>
+        <td>{{ status_badge(b.status) }}</td><td class="muted">{{ b.created_at[:16] }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<script id="stats-data" type="application/json">{{ stats|tojson }}</script>
+<script id="i18n-data" type="application/json">{{ {
+  'room': t('tab_rooms'), 'guide': t('tab_guides'), 'revenue': t('kpi_revenue'),
+  'alipay': t('method_alipay'), 'wechat': t('method_wechat'), 'unionpay': t('method_unionpay'), 'card': t('method_card'),
+  'pending': t('status_pending'), 'confirmed': t('status_confirmed'), 'completed': t('status_completed'), 'cancelled': t('status_cancelled'),
+  'zh': lang == 'zh'
+}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

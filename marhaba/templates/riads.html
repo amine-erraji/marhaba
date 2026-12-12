@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, riad_card with context %}
+{% block title %}{{ t('riads_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('nav_riads') }}</span></div>
+    <h1>{{ t('riads_title') }}</h1>
+    <p>{{ t('hero_sub') }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px">
+  <div class="container layout-side">
+    <form class="card filter-card" method="get" data-date-pair>
+      <h3>{{ icon('filter') }} {{ t('filter') }}</h3>
+      <div class="field"><label>{{ t('search_city') }}</label>
+        <select class="input" name="city"><option value="">{{ t('any_city') }}</option>
+          {% for c in cities %}<option value="{{ c.id }}" {{ 'selected' if f.city_id == c.id }}>{{ city_label(c) }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label>{{ t('keyword') }}</label><input class="input" name="q" value="{{ f.keyword }}" placeholder="{{ t('keyword_ph') }}"></div>
+      <div class="field"><label>{{ t('check_in') }}</label><input class="input" type="date" name="check_in" value="{{ f.check_in or '' }}" data-min-today></div>
+      <div class="field"><label>{{ t('check_out') }}</label><input class="input" type="date" name="check_out" value="{{ f.check_out or '' }}" data-min-today></div>
+      <div class="field"><label>{{ t('guests') }}</label><input class="input" type="number" name="guests" min="1" max="10" value="{{ f.guests or '' }}"></div>
+      <div class="field"><label>{{ t('max_price') }}</label><input class="input" type="number" name="max_price" min="0" step="50" value="{{ f.max_price or '' }}"></div>
+      <div class="field"><label>{{ t('sort_by') }}</label>
+        <select class="input" name="sort">
+          {% for s in ['recommended', 'price_asc', 'price_desc', 'rating'] %}<option value="{{ s }}" {{ 'selected' if f.sort == s }}>{{ t('sort_' ~ s) }}</option>{% endfor %}
+        </select></div>
+      <button class="btn btn-primary" type="submit">{{ icon('search') }} {{ t('apply_filters') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('main.riads') }}">{{ t('reset') }}</a>
+    </form>
+    <div>
+      <div class="results-bar">
+        <strong>{{ riads|length }} {{ t('results_found') }}</strong>
+        {% if f.check_in %}<span class="chip">{{ icon('calendar') }} {{ f.check_in }} → {{ f.check_out }}</span>{% endif %}
+      </div>
+      {% if riads %}
+      {% set qs = {} %}
+      {% if f.check_in %}{% set qs = {'check_in': f.check_in, 'check_out': f.check_out, 'guests': f.guests or 2} %}{% endif %}
+      <div class="grid grid-3" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">{% for r in riads %}{{ riad_card(r, qs) }}{% endfor %}</div>
+      {% else %}
+      <div class="empty">{{ icon('riad') }}<p>{{ t('no_results') }}</p><a class="btn btn-outline" href="{{ url_for('main.riads') }}">{{ t('reset') }}</a></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

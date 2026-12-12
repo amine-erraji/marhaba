@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo with context %}
+{% block content %}
+<div class="container error-page">
+  {{ logo('brand-mark') }}
+  <div class="code">{{ code }}</div>
+  <p style="font-size:1.15rem">{{ t(message_key) }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ t('go_home') }}</a>
+</div>
+{% endblock %}

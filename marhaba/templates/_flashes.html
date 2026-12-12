@@ -1,0 +1,14 @@
+{% from "macros.html" import icon with context %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flashes" role="status">
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}" data-flash>
+    {{ icon('check' if cat == 'success' else ('x' if cat == 'error' else 'sparkle')) }}
+    <span>{{ msg }}</span>
+    <button type="button" aria-label="close" data-close>×</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

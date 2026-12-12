@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, guide_card with context %}
+{% block title %}{{ t('guides_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <span>{{ t('nav_guides') }}</span></div>
+    <h1>{{ t('guides_title') }}</h1>
+    <p>{{ t('guides_sub') }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:36px">
+  <div class="container">
+    <div style="display:grid;gap:12px;margin-bottom:26px">
+      <div class="pill-filter">
+        <a href="{{ url_for('main.guides', language=sel_lang) }}" class="{{ 'on' if not sel_city }}">{{ t('any_city') }}</a>
+        {% for c in cities %}<a href="{{ url_for('main.guides', city=c.id, language=sel_lang) }}" class="{{ 'on' if sel_city == c.id }}">{{ city_label(c) }}</a>{% endfor %}
+      </div>
+      <div class="pill-filter">
+        <a href="{{ url_for('main.guides', city=sel_city) }}" class="{{ 'on' if not sel_lang }}">{{ icon('globe') }} {{ t('all_languages') }}</a>
+        {% for l in guide_languages %}<a href="{{ url_for('main.guides', city=sel_city, language=l) }}" class="{{ 'on' if sel_lang == l }}">{{ '中文 · ' if l == 'Chinese' }}{{ l }}</a>{% endfor %}
+      </div>
+    </div>
+    {% if guides %}
+    <div class="grid grid-4">{% for gd in guides %}{{ guide_card(gd) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty">{{ icon('guide') }}<p>{{ t('no_results') }}</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

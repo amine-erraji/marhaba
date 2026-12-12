@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('forgot_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-art">
+    <div style="position:relative;display:grid;justify-items:center">
+      <div class="arch-frame"><img src="{{ city_cover(1) }}" alt=""></div>
+      <blockquote>“Marhaba bikoum” — مرحبا بكم — 欢迎<small>{{ t('hero_kicker') }}</small></blockquote>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <span class="kicker" style="color:var(--gold)">{{ t('brand') }}</span>
+      <h1 style="font-size:2.3rem;margin-top:8px">{{ t('forgot_title') }}</h1>
+      {% if sent %}
+        <div class="notice-ok">{{ icon('check') }} <span>{{ t('forgot_sent', email=email, minutes=minutes) }}</span></div>
+        {% if demo %}
+        <div class="mail-demo" data-mail-demo>
+          <p class="muted small">{{ t('forgot_demo') }}</p>
+          <div class="mail-head"><b>To:</b> {{ demo.to }}<br><b>Subject:</b> {{ demo.subject }}</div>
+          <pre class="mail-body">{{ demo.body }}</pre>
+          <a class="btn btn-gold btn-block" href="{{ demo.link }}">{{ icon('arrow') }} {{ t('forgot_open') }}</a>
+        </div>
+        {% endif %}
+      {% else %}
+        <p class="muted">{{ t('forgot_sub') }}</p>
+        <form method="post">
+          {{ csrf() }}
+          <div class="field"><label for="email">{{ t('email') }}</label><input class="input" id="email" type="email" name="email" value="{{ email }}" required autofocus autocomplete="email"></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('forgot_btn') }}</button>
+        </form>
+      {% endif %}
+      <p style="margin-top:18px"><a href="{{ url_for('auth.login') }}">← {{ t('back_to_login') }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

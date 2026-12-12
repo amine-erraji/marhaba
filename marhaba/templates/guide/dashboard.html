@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, guide_img, stars with context %}
+{% block title %}{{ t('guide_dashboard_title') }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container" style="display:flex;gap:22px;align-items:center">
+    <div class="guide-photo" style="width:96px;height:96px;margin:0"><img src="{{ guide_img(guide) }}" alt=""></div>
+    <div><div class="crumbs"><span>{{ t('guide_dashboard_title') }}</span></div>
+      <h1 style="margin:0">{{ guide.name }}</h1><p>{{ guide.license_no }} · {{ guide.languages }}</p></div>
+  </div>
+</section>
+<section class="section" style="padding-top:34px">
+  <div class="container" style="display:grid;gap:30px">
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:0">
+      <div class="kpi"><span class="k-icon" style="background:var(--navy)">{{ icon('calendar') }}</span><span class="k-val">{{ stats.upcoming }}</span><span class="k-lbl">{{ t('upcoming_tours') }}</span></div>
+      <div class="kpi"><span class="k-icon" style="background:var(--mint)">{{ icon('check') }}</span><span class="k-val">{{ stats.done }}</span><span class="k-lbl">{{ t('completed_tours') }}</span></div>
+      <div class="kpi"><span class="k-icon" style="background:var(--gold)">{{ icon('money') }}</span><span class="k-val">{{ money(stats.earned) }}</span><span class="k-lbl">{{ t('earned') }}</span></div>
+      <div class="kpi"><span class="k-icon" style="background:var(--blue-400)">{{ icon('star') }}</span><span class="k-val">{{ "%.1f"|format(stats.rating.avg) if stats.rating.avg else '—' }}</span><span class="k-lbl">{{ stats.rating.count }} {{ t('reviews_count') }}</span></div>
+    </div>
+    <div>
+      <h2>{{ t('nav_my_tours') }}</h2>
+      {% for b in tours %}
+      <div class="booking-item" style="grid-template-columns:1fr auto">
+        <div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">{{ status_badge(b.status) }}<small class="muted">{{ b.booking_no }}</small>{% if b.unread %}<span class="nav-badge">{{ b.unread }} {{ icon('chat') }}</span>{% endif %}</div>
+          <h3 style="margin-top:6px">{{ b.full_name }} <small class="muted">· {{ b.nationality or '' }}</small></h3>
+          <div class="facts"><span>{{ icon('calendar') }} {{ b.tour_date }}</span><span>{{ icon('users') }} {{ b.people }}</span><span>{{ icon('money') }} {{ money(b.total_price) }} MAD</span>{% if b.note %}<span>{{ icon('chat') }} “{{ b.note }}”</span>{% endif %}</div>
+        </div>
+        <a class="btn {{ 'btn-gold' if b.unread else 'btn-outline' }} btn-sm" href="{{ url_for('main.booking_detail', btype='guide', booking_id=b.id) }}#chat">{{ icon('chat') }} {{ t('open_chat') }} ({{ b.msg_count }})</a>
+      </div>
+      {% else %}<div class="empty"><p>{{ t('no_bookings') }}</p></div>{% endfor %}
+    </div>
+    <div id="reviews">
+      <h2>{{ t('my_reviews') }}</h2>
+      {% set reply_allowed = True %}{% set reply_name = guide.name %}
+      {% include "_reviews.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

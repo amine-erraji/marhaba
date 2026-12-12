@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, csrf with context %}
+{% block title %}{{ t('manage_rooms') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('manage_rooms') }} · {{ riad.name }}{% endblock %}
+{% block actions %}<a class="btn btn-ghost" href="{{ url_for('admin.riads') }}">{{ t('back') }}</a><a class="btn btn-outline" href="{{ url_for('main.riad_detail', riad_id=riad.id) }}" target="_blank">{{ icon('eye') }}</a>{% endblock %}
+{% block admin_content %}
+<div class="dash-grid" style="margin-top:20px;grid-template-columns:1.6fr 1fr">
+  <div class="panel"><div class="table-wrap"><table class="table">
+    <thead><tr><th>{{ t('name') }}</th><th>{{ t('room_type') }}</th><th>{{ t('capacity_label') }}</th><th>{{ t('price_night') }}</th><th>{{ t('kpi_bookings') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+    <tbody>
+    {% for m in rooms %}
+    <tr><td><strong>{{ m.name }}</strong></td><td>{{ t('type_' ~ m.room_type) }}</td><td>{{ m.capacity }}</td><td>{{ money(m.price_per_night) }}</td><td>{{ m.bookings }}</td>
+      <td>{% if m.is_active %}<span class="dot-on">{{ t('active') }}</span>{% else %}<span class="dot-off">{{ t('inactive') }}</span>{% endif %}</td>
+      <td><div class="row-actions">
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin.rooms', riad_id=riad.id, edit=m.id) }}">{{ icon('edit') }}</a>
+        <form class="inline" method="post" action="{{ url_for('admin.room_toggle', room_id=m.id) }}">{{ csrf() }}<button class="btn btn-sm {{ 'btn-danger' if m.is_active else 'btn-ghost' }}">{{ t('deactivate') if m.is_active else t('activate') }}</button></form>
+      </div></td></tr>
+    {% else %}<tr><td colspan="7" class="muted">—</td></tr>{% endfor %}
+    </tbody>
+  </table></div></div>
+  <form class="panel" method="post" style="display:grid;gap:12px;align-content:start">
+    {{ csrf() }}
+    <h3 style="font-family:var(--font-body);font-size:1rem">{{ (icon('edit') ~ ' ' ~ t('edit'))|safe if editing else (icon('plus') ~ ' ' ~ t('add_new'))|safe }}</h3>
+    {% if editing %}<input type="hidden" name="id" value="{{ editing.id }}">{% endif %}
+    <div class="field"><label>{{ t('name') }}</label><input class="input" name="name" value="{{ editing.name if editing else '' }}" required></div>
+    <div class="field"><label>{{ t('room_type') }}</label>
+      <select class="input" name="room_type">{% for rt in room_types %}<option value="{{ rt }}" {{ 'selected' if editing and editing.room_type == rt }}>{{ t('type_' ~ rt) }}</option>{% endfor %}</select></div>
+    <div class="form-grid">
+      <div class="field"><label>{{ t('capacity_label') }}</label><input class="input" type="number" name="capacity" min="1" max="10" value="{{ editing.capacity if editing else 2 }}" required></div>
+      <div class="field"><label>{{ t('price_night') }}</label><input class="input" type="number" name="price_per_night" min="1" step="10" value="{{ editing.price_per_night|int if editing else '' }}" required></div>
+    </div>
+    <div class="form-actions">{% if editing %}<a class="btn btn-ghost" href="{{ url_for('admin.rooms', riad_id=riad.id) }}">{{ t('cancel') }}</a>{% endif %}<button class="btn btn-primary" type="submit">{{ t('save') }}</button></div>
+  </form>
+</div>
+{% endblock %}

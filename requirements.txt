@@ -1,0 +1,5 @@
+Flask>=3.0
+PyMySQL>=1.1        # MySQL driver
+cryptography>=42    # required by PyMySQL for MySQL 8 default authentication
+reportlab>=4.0      # booking confirmation PDF + QR code
+pytest>=8.0         # unit tests

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, riad_card, guide_card, ornament with context %}
+{% block title %}{{ city_label(city) }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container" style="display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:center">
+    <div>
+      <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <a href="{{ url_for('main.cities') }}">{{ t('nav_cities') }}</a> / <span>{{ city_label(city) }}</span></div>
+      <h1>{{ city_label(city) }} <span style="font-size:.6em;color:var(--gold-2)">{{ city.name_ar }} · {{ city.name_zh }}</span></h1>
+      <p>{{ city.description }}</p>
+    </div>
+    <div class="arch-frame" style="aspect-ratio:4/4.4;max-width:260px"><img src="{{ city_cover(city.id) }}" alt=""></div>
+  </div>
+</section>
+<section class="section" style="padding-top:40px">
+  <div class="container">
+    <div class="section-head"><div>{{ ornament() }}<h2>{{ t('nav_riads') }}</h2></div></div>
+    {% if riads %}<div class="grid grid-3">{% for r in riads %}{{ riad_card(r) }}{% endfor %}</div>
+    {% else %}<div class="empty">{{ icon('riad') }}<p>{{ t('no_results') }}</p></div>{% endif %}
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><div>{{ ornament() }}<h2>{{ t('nav_guides') }}</h2></div></div>
+    {% if guides %}<div class="grid grid-4">{% for gd in guides %}{{ guide_card(gd) }}{% endfor %}</div>
+    {% else %}<div class="empty">{{ icon('guide') }}<p>—</p></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

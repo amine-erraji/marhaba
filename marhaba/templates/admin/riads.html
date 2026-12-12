@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, stars, riad_img, csrf with context %}
+{% block title %}{{ t('admin_riads') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('admin_riads') }}{% endblock %}
+{% block actions %}
+<form class="toolbar" method="get"><input class="input" name="q" value="{{ q }}" placeholder="{{ t('search') }}…"><button class="btn btn-ghost">{{ icon('search') }}</button></form>
+<a class="btn btn-primary" href="{{ url_for('admin.riad_form') }}">{{ icon('plus') }} {{ t('add_new') }}</a>
+{% endblock %}
+{% block admin_content %}
+<div class="panel" style="margin-top:20px"><div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>{{ t('name') }}</th><th>{{ t('city') }}</th><th>{{ t('stars') }}</th><th>{{ t('manage_rooms') }}</th><th>{{ t('from_price') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>
+  {% for r in riads %}
+  <tr>
+    <td><div class="thumb"><img src="{{ riad_img(r) }}" alt=""></div></td>
+    <td><strong>{{ r.name }}</strong><br><small class="muted">{{ r.address }}</small></td>
+    <td>{{ city_label(r) }}</td><td>{{ stars(r.stars) }}</td>
+    <td><a class="chip" href="{{ url_for('admin.rooms', riad_id=r.id) }}">{{ icon('bed') }} {{ r.room_count }}</a></td>
+    <td>{{ money(r.min_price) if r.min_price else '—' }} MAD</td>
+    <td>{% if r.is_active %}<span class="dot-on">{{ t('active') }}</span>{% else %}<span class="dot-off">{{ t('inactive') }}</span>{% endif %}</td>
+    <td><div class="row-actions">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.riad_form', riad_id=r.id) }}">{{ icon('edit') }} {{ t('edit') }}</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.rooms', riad_id=r.id) }}">{{ icon('bed') }} {{ t('manage_rooms') }}</a>
+      <form class="inline" method="post" action="{{ url_for('admin.riad_toggle', riad_id=r.id) }}">{{ csrf() }}<button class="btn btn-sm {{ 'btn-danger' if r.is_active else 'btn-ghost' }}">{{ t('deactivate') if r.is_active else t('activate') }}</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

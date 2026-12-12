@@ -1,0 +1,116 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, riad_img, csrf with context %}
+{% block title %}{{ t('admin_riads') }} — {{ t('brand') }}{% if riad_id %}
+<div class="panel" id="photos" style="margin-top:18px">
+  <div class="panel-head"><h3>{{ icon('eye') }} {{ t('photos') }} ({{ photos|length }})</h3>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.riad_photos_upload', riad_id=riad_id) }}" class="toolbar">{{ csrf() }}
+      <input class="input" type="file" name="photos" accept="image/*" multiple required>
+      <button class="btn btn-primary btn-sm">{{ icon('plus') }} {{ t('upload_photos') }}</button></form>
+  </div>
+  <div class="photo-admin">
+    {% for p in photos %}
+    <div class="pa-item">
+      <img src="{{ url_for('static', filename=p.path) }}" alt="">
+      {% if loop.first %}<span class="chip chip-gold pa-cover">★ cover</span>{% endif %}
+      <div class="pa-actions">
+        {% if not loop.first %}<form method="post" action="{{ url_for('admin.riad_photo_cover', photo_id=p.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">{{ t('set_cover') }}</button></form>{% endif %}
+        <form method="post" action="{{ url_for('admin.riad_photo_delete', photo_id=p.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ csrf() }}<button class="btn btn-danger btn-sm">{{ icon('trash') }}</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block page_title %}{{ (t('edit') ~ ' · ' ~ riad.name) if riad_id else (t('add_new') ~ ' · ' ~ t('riad')) }}{% if riad_id %}
+<div class="panel" id="photos" style="margin-top:18px">
+  <div class="panel-head"><h3>{{ icon('eye') }} {{ t('photos') }} ({{ photos|length }})</h3>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.riad_photos_upload', riad_id=riad_id) }}" class="toolbar">{{ csrf() }}
+      <input class="input" type="file" name="photos" accept="image/*" multiple required>
+      <button class="btn btn-primary btn-sm">{{ icon('plus') }} {{ t('upload_photos') }}</button></form>
+  </div>
+  <div class="photo-admin">
+    {% for p in photos %}
+    <div class="pa-item">
+      <img src="{{ url_for('static', filename=p.path) }}" alt="">
+      {% if loop.first %}<span class="chip chip-gold pa-cover">★ cover</span>{% endif %}
+      <div class="pa-actions">
+        {% if not loop.first %}<form method="post" action="{{ url_for('admin.riad_photo_cover', photo_id=p.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">{{ t('set_cover') }}</button></form>{% endif %}
+        <form method="post" action="{{ url_for('admin.riad_photo_delete', photo_id=p.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ csrf() }}<button class="btn btn-danger btn-sm">{{ icon('trash') }}</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block actions %}<a class="btn btn-ghost" href="{{ url_for('admin.riads') }}">{{ t('back') }}</a>{% if riad_id %}
+<div class="panel" id="photos" style="margin-top:18px">
+  <div class="panel-head"><h3>{{ icon('eye') }} {{ t('photos') }} ({{ photos|length }})</h3>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.riad_photos_upload', riad_id=riad_id) }}" class="toolbar">{{ csrf() }}
+      <input class="input" type="file" name="photos" accept="image/*" multiple required>
+      <button class="btn btn-primary btn-sm">{{ icon('plus') }} {{ t('upload_photos') }}</button></form>
+  </div>
+  <div class="photo-admin">
+    {% for p in photos %}
+    <div class="pa-item">
+      <img src="{{ url_for('static', filename=p.path) }}" alt="">
+      {% if loop.first %}<span class="chip chip-gold pa-cover">★ cover</span>{% endif %}
+      <div class="pa-actions">
+        {% if not loop.first %}<form method="post" action="{{ url_for('admin.riad_photo_cover', photo_id=p.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">{{ t('set_cover') }}</button></form>{% endif %}
+        <form method="post" action="{{ url_for('admin.riad_photo_delete', photo_id=p.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ csrf() }}<button class="btn btn-danger btn-sm">{{ icon('trash') }}</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block admin_content %}
+<form class="panel" method="post" enctype="multipart/form-data" style="margin-top:20px;display:grid;grid-template-columns:1fr 300px;gap:28px">
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="field full"><label>{{ t('name') }}</label><input class="input" name="name" value="{{ riad.name or '' }}" required maxlength="100"></div>
+    <div class="field"><label>{{ t('city') }}</label>
+      <select class="input" name="city_id" required>{% for c in cities %}<option value="{{ c.id }}" {{ 'selected' if riad.city_id|string == c.id|string }}>{{ city_label(c) }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('stars') }}</label>
+      <select class="input" name="stars">{% for s in range(1, 6) %}<option value="{{ s }}" {{ 'selected' if (riad.stars or 3)|string == s|string }}>{{ '★' * s }}</option>{% endfor %}</select></div>
+    <div class="field full"><label>{{ t('address') }}</label><input class="input" name="address" value="{{ riad.address or '' }}" required></div>
+    <div class="field"><label>{{ t('latitude') }}</label><input class="input" name="lat" value="{{ riad.lat if riad.lat is not none else '' }}" placeholder="31.6295" inputmode="decimal"></div>
+    <div class="field"><label>{{ t('longitude') }}</label><input class="input" name="lng" value="{{ riad.lng if riad.lng is not none else '' }}" placeholder="-7.9890" inputmode="decimal"></div>
+    <p class="hint full" style="margin:-8px 0 0">{{ t('coords_hint') }}</p>
+    <div class="field full"><label>{{ t('amenities') }}</label><input class="input" name="amenities" value="{{ riad.amenities or '' }}" placeholder="Rooftop, Breakfast, Wi-Fi"></div>
+    <div class="field full"><label>{{ t('description') }}</label><textarea class="input" name="description" rows="5">{{ riad.description or '' }}</textarea></div>
+    <div class="form-actions full"><button class="btn btn-primary" type="submit">{{ icon('check') }} {{ t('save') }}</button></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start">
+    <span class="label">{{ t('image') }}</span>
+    <div class="arch-frame" style="border-color:#fff;aspect-ratio:4/4.4">
+      <img src="{{ riad_img(riad) if riad_id else city_cover(1) }}" alt="" data-preview>
+    </div>
+    <input class="input" type="file" name="image" accept="image/*" data-preview-input>
+    <span class="hint">{{ t('leave_empty_keep') }}</span>
+  </div>
+</form>
+{% if riad_id %}
+<div class="panel" id="photos" style="margin-top:18px">
+  <div class="panel-head"><h3>{{ icon('eye') }} {{ t('photos') }} ({{ photos|length }})</h3>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.riad_photos_upload', riad_id=riad_id) }}" class="toolbar">{{ csrf() }}
+      <input class="input" type="file" name="photos" accept="image/*" multiple required>
+      <button class="btn btn-primary btn-sm">{{ icon('plus') }} {{ t('upload_photos') }}</button></form>
+  </div>
+  <div class="photo-admin">
+    {% for p in photos %}
+    <div class="pa-item">
+      <img src="{{ url_for('static', filename=p.path) }}" alt="">
+      {% if loop.first %}<span class="chip chip-gold pa-cover">★ cover</span>{% endif %}
+      <div class="pa-actions">
+        {% if not loop.first %}<form method="post" action="{{ url_for('admin.riad_photo_cover', photo_id=p.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">{{ t('set_cover') }}</button></form>{% endif %}
+        <form method="post" action="{{ url_for('admin.riad_photo_delete', photo_id=p.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ csrf() }}<button class="btn btn-danger btn-sm">{{ icon('trash') }}</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

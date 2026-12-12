@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, stars, guide_img, csrf, ornament with context %}
+{% block title %}{{ guide.name }} — {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a> / <a href="{{ url_for('main.guides') }}">{{ t('nav_guides') }}</a> / <span>{{ guide.name }}</span></div>
+    <h1>{{ guide.name }}</h1>
+    <p>{{ icon('pin') }} {{ city_label(guide) }} · {{ guide.speciality }}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:40px">
+  <div class="container layout-side" style="grid-template-columns:1fr 360px">
+    <div style="display:grid;gap:30px;min-width:0">
+      <div class="card card-pad" style="display:grid;grid-template-columns:170px 1fr;gap:26px;align-items:center">
+        <div class="guide-photo" style="width:170px;height:170px;margin:0"><img src="{{ guide_img(guide) }}" alt="{{ guide.name }}"></div>
+        <div style="display:grid;gap:10px">
+          <div class="rating-big">
+            {% if rating.avg %}<span class="num">{{ "%.1f"|format(rating.avg) }}</span><div>{{ stars(rating.avg|round|int) }}<div class="muted" style="font-size:.85rem">{{ rating.count }} {{ t('reviews_count') }}</div></div>
+            {% else %}<span class="chip chip-gold">{{ t('no_reviews_yet') }}</span>{% endif %}
+          </div>
+          <div class="info-row">{{ icon('badge') }}<span><strong>{{ t('license') }}:</strong> {{ guide.license_no }} <span class="chip chip-mint">{{ icon('shield') }} {{ t('why_2_t') }}</span></span></div>
+          <div class="info-row">{{ icon('globe') }}<div class="tags">{% for l in guide.languages.split(',') %}<span class="chip {{ 'chip-terra' if 'Chinese' in l }}">{{ l.strip() }}{{ ' 中文' if 'Chinese' in l }}</span>{% endfor %}</div></div>
+          <div class="info-row">{{ icon('users') }}<span><strong>{{ t('max_group') }}:</strong> {{ guide.max_group }}</span></div>
+        </div>
+      </div>
+      <div>{{ ornament() }}<h2>{{ t('bio') }}</h2><p style="font-size:1.04rem">{{ guide.bio }}</p></div>
+      <div id="reviews">
+        {{ ornament() }}<h2>{{ t('reviews_title') }}</h2>
+        {% set reply_allowed = current_user and (current_user.role == 'admin' or current_user.id == guide.user_id) %}
+        {% set reply_name = guide.name %}
+        {% include "_reviews.html" %}
+        {% set target_type = 'guide' %}{% set target_id = guide.id %}
+        {% include "_review_form.html" %}
+      </div>
+    </div>
+    <aside id="book">
+      <form class="card booking-box" method="post" action="{{ url_for('main.book_guide') }}" data-guide-form data-price="{{ guide.price_per_day }}" data-rate="{{ config.RATE_MAD_TO_CNY }}" data-busy="{{ busy|join(',') }}">
+        {{ csrf() }}
+        <input type="hidden" name="guide_id" value="{{ guide.id }}">
+        <h3 style="margin:0">{{ t('book_guide') }}</h3>
+        <div class="price">{{ mad(guide.price_per_day) }} <small class="muted">{{ t('per_day') }}</small><span class="price-cny">{{ t('approx_cny', v=cny(guide.price_per_day)) }}</span></div>
+        <div class="field"><label>{{ t('tour_date') }}</label><input class="input" type="date" name="tour_date" required data-min-tomorrow></div>
+        <div class="field"><label>{{ t('people') }}</label><input class="input" type="number" name="people" min="1" max="{{ guide.max_group }}" value="2" required></div>
+        <div class="field"><label>{{ t('note') }}</label><textarea class="input" name="note" maxlength="300" style="min-height:70px"></textarea></div>
+        <div class="quote" data-guide-quote></div>
+        <p class="hint" style="margin:0">{{ t('guide_price_note') }}</p>
+        {% if busy %}<div><span class="label">{{ t('busy_dates') }}</span><div class="busy-dates" style="margin-top:6px">{% for d in busy %}<span>{{ d }}</span>{% endfor %}</div></div>{% endif %}
+        {% if current_user %}
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ icon('calendar') }} {{ t('book_now') }}</button>
+        {% else %}
+        <a class="btn btn-primary btn-lg btn-block" href="{{ url_for('auth.login', next=request.full_path) }}">{{ t('login_to_book') }}</a>
+        {% endif %}
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

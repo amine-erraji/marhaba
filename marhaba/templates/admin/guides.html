@@ -1,0 +1,26 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, guide_img, csrf with context %}
+{% block title %}{{ t('admin_guides') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('admin_guides') }}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{{ url_for('admin.guide_form') }}">{{ icon('plus') }} {{ t('add_new') }}</a>{% endblock %}
+{% block admin_content %}
+<div class="panel" style="margin-top:20px"><div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>{{ t('name') }}</th><th>{{ t('license') }}</th><th>{{ t('city') }}</th><th>{{ t('languages') }}</th><th>{{ t('price_day') }}</th><th>{{ t('kpi_bookings') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>
+  {% for gd in guides %}
+  <tr>
+    <td><div class="guide-photo" style="width:44px;height:44px;margin:0"><img src="{{ guide_img(gd) }}" alt=""></div></td>
+    <td><strong>{{ gd.name }}</strong><br><small class="muted">{{ gd.speciality }}</small></td>
+    <td><code>{{ gd.license_no }}</code></td><td>{{ city_label(gd) }}</td>
+    <td style="max-width:220px"><div class="tags">{% for l in gd.languages.split(',') %}<span class="chip {{ 'chip-terra' if 'Chinese' in l }}">{{ l.strip() }}</span>{% endfor %}</div></td>
+    <td>{{ money(gd.price_per_day) }}</td><td>{{ gd.bookings }}</td>
+    <td>{% if gd.is_active %}<span class="dot-on">{{ t('active') }}</span>{% else %}<span class="dot-off">{{ t('inactive') }}</span>{% endif %}</td>
+    <td><div class="row-actions">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.guide_form', guide_id=gd.id) }}">{{ icon('edit') }} {{ t('edit') }}</a>
+      <form class="inline" method="post" action="{{ url_for('admin.guide_toggle', guide_id=gd.id) }}">{{ csrf() }}<button class="btn btn-sm {{ 'btn-danger' if gd.is_active else 'btn-ghost' }}">{{ t('deactivate') if gd.is_active else t('activate') }}</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import icon, status_badge, csrf with context %}
+{% block title %}{{ t('admin_bookings') }} — {{ t('brand') }}{% endblock %}
+{% block page_title %}{{ t('admin_bookings') }}{% endblock %}
+{% block page_sub %}{{ bookings|length }} · {{ t('kpi_bookings') }}{% endblock %}
+{% block admin_content %}
+<form class="panel toolbar" method="get" style="margin:20px 0 16px">
+  <select class="input" name="type"><option value="">{{ t('all') }} · {{ t('type') }}</option>
+    <option value="room" {{ 'selected' if btype == 'room' }}>{{ t('tab_rooms') }}</option><option value="guide" {{ 'selected' if btype == 'guide' }}>{{ t('tab_guides') }}</option></select>
+  <select class="input" name="status"><option value="">{{ t('all') }} · {{ t('status') }}</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ t('status_' ~ s) }}</option>{% endfor %}</select>
+  <input class="input" name="q" value="{{ q }}" placeholder="{{ t('booking_no') }} / {{ t('customer') }} / {{ t('item') }}" style="flex:1">
+  <button class="btn btn-primary">{{ icon('filter') }} {{ t('filter') }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('admin.bookings') }}">{{ t('reset') }}</a>
+</form>
+<div class="panel"><div class="table-wrap"><table class="table">
+  <thead><tr><th>{{ t('booking_no') }}</th><th>{{ t('type') }}</th><th>{{ t('customer') }}</th><th>{{ t('item') }}</th><th>{{ t('dates') }}</th><th>{{ t('people') }}</th><th>{{ t('amount') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+  <tr>
+    <td><a href="{{ url_for('main.booking_detail', btype=b.btype, booking_id=b.id) }}"><code>{{ b.booking_no }}</code></a><br><small class="muted">{{ b.created_at[:16] }}</small></td>
+    <td><span class="chip {{ 'chip-mint' if b.btype == 'guide' }}">{{ t(b.btype) }}</span></td>
+    <td>{{ b.full_name }}<br><small class="muted">{{ b.email }}</small></td>
+    <td><strong>{{ b.item }}</strong><br><small class="muted">{{ b.sub }}</small></td>
+    <td>{{ b.start_date }}{% if b.end_date != b.start_date %}<br><small class="muted">→ {{ b.end_date }}</small>{% endif %}</td>
+    <td>{{ b.people }}</td><td><strong>{{ money(b.total_price) }}</strong></td><td>{{ status_badge(b.status) }}</td>
+    <td><div class="row-actions">
+      {% if b.status == 'pending' %}
+      <form class="inline" method="post" action="{{ url_for('admin.booking_status', btype=b.btype, booking_id=b.id) }}">{{ csrf() }}<input type="hidden" name="status" value="confirmed"><button class="btn btn-outline btn-sm">{{ t('mark_confirmed') }}</button></form>
+      {% elif b.status == 'confirmed' %}
+      <form class="inline" method="post" action="{{ url_for('admin.booking_status', btype=b.btype, booking_id=b.id) }}">{{ csrf() }}<input type="hidden" name="status" value="completed"><button class="btn btn-outline btn-sm">{{ t('mark_completed') }}</button></form>
+      {% endif %}
+      {% if b.status in ('pending', 'confirmed') %}
+      <form class="inline" method="post" action="{{ url_for('admin.booking_status', btype=b.btype, booking_id=b.id) }}" data-confirm="{{ t('confirm_cancel') }}">{{ csrf() }}<input type="hidden" name="status" value="cancelled"><button class="btn btn-danger btn-sm">{{ t('cancel') }}</button></form>
+      {% endif %}
+    </div></td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">{{ t('no_bookings') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}
